@@ -33,8 +33,8 @@ shellcheck ci/*.sh               # ci/ の script の書き方
 | 所 | 中身 |
 |---|---|
 | `crates/server/` | server（package `four-keys-view`・binary `four-keys-view-server`）。`src/config.rs` 設定・`src/guard.rs` アクセス制御（時間切れも）・`src/errors.rs` 断る答えの形と字・`src/lib.rs` パス（`/healthz` と、層の重ね方）と設定の既定・`src/web.rs` 画面を配るパス・`src/licenses.rs` 許しの文のパス（`/licenses/<名>`）・`build.rs` build した画面（無ければ代わりの物）を埋め込む支度 |
-| `crates/server/web-src/` | 画面の入口の HTML・style・起こす script・tab の印（`index.html`・`app.css`・`boot.js`・`favicon.svg`）。inline の script・`<style>` は書かない（CSP が断る。要素の `style` 属性だけは eframe のために許す） |
-| `crates/server/web/` | build した画面（`four_keys_view.js`・`four_keys_view_bg.wasm`）。`ci/build-web.sh` が置く。**git には入れない** |
+| `crates/server/web-src/` | 画面の入口の HTML・style・起こす script・tab の印（`index.html`・`app.css`・`boot.js`・`favicon.svg`）。inline の script・`<style>` は書かない（CSP が断る。要素の `style` 属性だけは、eframe 0.38 が文字の入力の要素などの位置を書くので許す。egui・eframe の版を上げた時は、ブラウザの試験の「CSP の違反は 0」で、要る許しが増えていないかを見る） |
+| `crates/server/web/` | build した画面（`screen.js`・`screen_bg.wasm`）。`ci/build-web.sh` が置く。**git には入れない** |
 | `crates/app/` | 画面（package `four-keys-view-app`。egui）。`src/lib.rs` 画面（`App`。今は題と「作りかけです」と版の 1 枚）・`src/theme.rs` 色・`src/i18n.rs` 字の言葉（`locales/ja/main.ftl`・`locales/en/main.ftl` を埋め込む。Fluent）・`src/web.rs` ブラウザの入口（wasm の時だけ。`data-` の欄）。native でも build・test でき（`tests/screen.rs` は egui_kittest で部品を名で引く）、eframe・wasm-bindgen は wasm の時だけの依存 |
 | `crates/core/` | 芯（package `four-keys-view-core`）。今は画面の名と版だけ。画面を持たず、async でもない。server と画面の両方が使う（wasm でも build する。呼ぶ側の crate には依らない） |
 | `crates/four-keys-client/`・`crates/castlist-client/` | four-keys・castlist を呼ぶ側の crate（package `four_keys_client`・`castlist_client`）。`model/` の定義から `ci/gen.sh` が作った物で、**手で直さない**。server からは、まだ使わない |
@@ -61,7 +61,7 @@ shellcheck ci/*.sh               # ci/ の script の書き方
 | `docs-only.sh`・`test-docs-only.sh` | PR が文書（`README.md` と `docs/` の下）だけを変えたかの判じと、その試験 |
 | `pull-image.sh`・`test-pull-image.sh` | `Containerfile` の元の image を、digest で先に取る（取り損ねたら、取りだけをやり直す）と、その試験 |
 | `check-image.sh`・`check-licenses.sh`・`scan-binary.sh`・`image-contents.txt`・`strings-deny.txt`・`strings-allow.txt` | 出す image に入ってよい物だけが入っているか（中身の一覧・設定・許しの文の一覧・秘密の走査） |
-| `smoke-image.sh` | image が空の image の中で起き、画面を配り、断るべき物を断り、止める合図で 0 で終わり、起こし直せるか |
+| `smoke-image.sh` | image が空の image の中で起き、画面を配り、断るべき物を断り、止める合図で 0 で終わり、起こし直せるか（手元で流す時は、ほかの試しと口が重ならないよう、空いている口を `SMOKE_PORT` で渡す） |
 | `gen.sh` | 定義を呼ぶ先の tag から取り直し（digest で見る）、呼ぶ側の crate（`crates/four-keys-client/`・`crates/castlist-client/`）を作り直す。`--check` は取りに行かずに、入れてある定義を digest で見て、作り直した crate を入れてある物と比べる。`--lock` は `model/smithy-lock.json` を作り直す |
 | `upstream.env` | 定義を取った four-keys・castlist の版（`FOUR_KEYS_VERSION`・`CASTLIST_VERSION`。tag は `v<版>`）。`gen.sh` が読む |
 | `check-release-version.sh`・`test-check-release-version.sh` | tag の版が、`Cargo.toml` の版と `CHANGELOG.md` の節（`## <版>`）と合うか（release の workflow が使う）と、その試験 |

@@ -1,6 +1,6 @@
-//! 画面を配るパス: `/`（HTML）・`/app.css`・`/boot.js`・`/favicon.svg`・`/four_keys_view.js`・`/four_keys_view_bg.wasm`。
+//! 画面を配るパス: `/`（HTML）・`/app.css`・`/boot.js`・`/favicon.svg`・`/screen.js`・`/screen_bg.wasm`。
 //!
-//! 配る file は、binary に埋め込む。HTML・CSS・起こす script・tab の印は `web-src/` の物。`four_keys_view.js` と `four_keys_view_bg.wasm` は、
+//! 配る file は、binary に埋め込む。HTML・CSS・起こす script・tab の印は `web-src/` の物。`screen.js` と `screen_bg.wasm` は、
 //! 画面の crate を build した物（`ci/build-web.sh` が `web/` に置く）で、無ければ `build.rs` が代わりの物を用意する（[`KIND`]）。
 //! どれも `Cache-Control: no-cache` と、中身の写し（SHA-256 の頭）の `ETag` を付け、`If-None-Match` が合えば 304 で返す
 //! （ブラウザは毎回確かめ、変わっていなければ本文を取り直さない）。
@@ -47,15 +47,15 @@ pub(crate) const ASSETS: [Asset; 6] = [
         body: include_bytes!("../web-src/favicon.svg"),
     },
     Asset {
-        path: "/four_keys_view.js",
+        path: "/screen.js",
         content_type: "text/javascript; charset=utf-8",
-        body: include_bytes!(concat!(env!("OUT_DIR"), "/four_keys_view.js")),
+        body: include_bytes!(concat!(env!("OUT_DIR"), "/screen.js")),
     },
     // ブラウザは、この型の答えだけを、読みながら組む（`WebAssembly.instantiateStreaming`）。
     Asset {
-        path: "/four_keys_view_bg.wasm",
+        path: "/screen_bg.wasm",
         content_type: "application/wasm",
-        body: include_bytes!(concat!(env!("OUT_DIR"), "/four_keys_view_bg.wasm")),
+        body: include_bytes!(concat!(env!("OUT_DIR"), "/screen_bg.wasm")),
     },
 ];
 

@@ -2,8 +2,10 @@
 # 画面（crates/app）を WebAssembly にして、server が埋め込む置き場（crates/server/web/。git は無視）に置く。
 #   1. cargo build --release --locked --target wasm32-unknown-unknown -p four-keys-view-app
 #      （この build だけ、release の profile の strip を debuginfo にする。下の 3）
-#   2. wasm-bindgen --target web --no-typescript --out-dir crates/server/web --out-name four_keys_view <1 の wasm>
-#      （名の節と、作った道具の節は落とす）→ crates/server/web/four_keys_view.js と four_keys_view_bg.wasm
+#   2. wasm-bindgen --target web --no-typescript --out-dir crates/server/web --out-name screen <1 の wasm>
+#      （名の節と、作った道具の節は落とす）→ crates/server/web/screen.js と screen_bg.wasm
+# 出す名を screen にするのは、crate の名（four_keys_view）のままだと、wasm の中の取り込みの名（./four_keys_view_bg.js の後ろに
+# hex の付いた関数の名が並ぶ所）を、gitleaks が名の「keys」で鍵と見違えて、image の binary の走査（ci/scan-binary.sh）に落ちるため。
 # この後に server を build すると、この 2 つが埋め込まれる（無ければ、代わりの物。crates/server/build.rs）。
 # 終わりに、出来た物の大きさ（byte と、gzip 後）を出す。wasm-opt は掛けない。
 #
@@ -99,13 +101,13 @@ wasm="${CARGO_TARGET_DIR:-$root/target}/wasm32-unknown-unknown/release/four_keys
 rm -rf "$out"
 mkdir -p "$out"
 "$bindgen" --target web --no-typescript --remove-name-section --remove-producers-section \
-  --out-dir "$out" --out-name four_keys_view "$wasm"
-for f in four_keys_view.js four_keys_view_bg.wasm; do
+  --out-dir "$out" --out-name screen "$wasm"
+for f in screen.js screen_bg.wasm; do
   [ -f "$out/$f" ] || ng "wasm-bindgen が $f を作らなかった"
 done
 
 # 5. 大きさ（server は、Accept-Encoding: gzip の問いに gzip で返す）。
-for f in four_keys_view_bg.wasm four_keys_view.js; do
+for f in screen_bg.wasm screen.js; do
   bytes=$(wc -c <"$out/$f" | tr -d ' ')
   zipped=$(gzip -c "$out/$f" | wc -c | tr -d ' ')
   echo "$f: $bytes byte（gzip 後 $zipped byte）"

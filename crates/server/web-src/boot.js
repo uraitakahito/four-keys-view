@@ -1,7 +1,7 @@
-// 画面（WebAssembly）を起こす。four_keys_view.js と four_keys_view_bg.wasm は、画面の crate を build した物（ci/build-web.sh）。
+// 画面（WebAssembly）を起こす。screen.js と screen_bg.wasm は、画面の crate を build した物（ci/build-web.sh）。
 // 起こせなかった時（画面がまだ build されていない・ブラウザが WebAssembly を動かせない など）は、訳を出し、
 // body の data-state を error にする。
-import init, { WebHandle } from './four_keys_view.js';
+import init, { WebHandle } from './screen.js';
 
 const canvas = document.getElementById('screen');
 try {

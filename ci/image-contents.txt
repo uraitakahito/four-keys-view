@@ -1,8 +1,8 @@
+f ./four-keys-view-server
 d ./licenses
-f ./licenses/musl-COPYRIGHT
-f ./licenses/rust-std-COPYRIGHT.html
 f ./licenses/four-keys-view-LICENSE
 f ./licenses/four-keys-view-server.third-party.txt
 f ./licenses/four-keys-view-web.third-party.txt
+f ./licenses/musl-COPYRIGHT
+f ./licenses/rust-std-COPYRIGHT.html
 f ./licenses/third-party-holders.txt
-f ./four-keys-view-server

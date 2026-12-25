@@ -1,4 +1,4 @@
-//! build した画面（`web/four_keys_view.js` と `web/four_keys_view_bg.wasm`。`ci/build-web.sh` が置く）を、server に埋め込む支度。
+//! build した画面（`web/screen.js` と `web/screen_bg.wasm`。`ci/build-web.sh` が置く）を、server に埋め込む支度。
 //!
 //! 2 つとも在れば、それを `OUT_DIR` に写す。無ければ、代わりの物（画面がまだ build されていないことを書いた小さな
 //! JavaScript と、中身の無い wasm）を `OUT_DIR` に書く。だから `cargo test`・`cargo clippy` は、wasm の道具が無くても通る。
@@ -15,10 +15,7 @@ const NOT_BUILT: &str = "画面はまだ build されていません（ci/build-
 fn main() {
     let web = Path::new(&env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR")).join("web");
     let out = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
-    let (js, wasm) = (
-        web.join("four_keys_view.js"),
-        web.join("four_keys_view_bg.wasm"),
-    );
+    let (js, wasm) = (web.join("screen.js"), web.join("screen_bg.wasm"));
     let built = js.is_file() && wasm.is_file();
 
     // `web/` が出来た・変わった時に、埋め込む物を取り直す（`ci/build-web.sh` の後の build が、前の代わりの物を使い続けない）。
@@ -32,13 +29,11 @@ fn main() {
         println!("cargo:rerun-if-changed=.");
     }
     if built {
-        fs::copy(&js, out.join("four_keys_view.js")).expect("four_keys_view.js を写す");
-        fs::copy(&wasm, out.join("four_keys_view_bg.wasm")).expect("four_keys_view_bg.wasm を写す");
+        fs::copy(&js, out.join("screen.js")).expect("screen.js を写す");
+        fs::copy(&wasm, out.join("screen_bg.wasm")).expect("screen_bg.wasm を写す");
     } else {
-        fs::write(out.join("four_keys_view.js"), placeholder_js())
-            .expect("four_keys_view.js を書く");
-        fs::write(out.join("four_keys_view_bg.wasm"), placeholder_wasm())
-            .expect("four_keys_view_bg.wasm を書く");
+        fs::write(out.join("screen.js"), placeholder_js()).expect("screen.js を書く");
+        fs::write(out.join("screen_bg.wasm"), placeholder_wasm()).expect("screen_bg.wasm を書く");
     }
     println!(
         "cargo:rustc-env=FOUR_KEYS_VIEW_WEB={}",

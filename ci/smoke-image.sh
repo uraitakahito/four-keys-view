@@ -72,18 +72,18 @@ grep -qF 'href="licenses/four-keys-view-web.third-party.txt"' "$tmp/index.html" 
 test "$(code "$url/no/such")" = 404
 
 # 画面の wasm: 型が application/wasm で、頭の 4 byte が wasm の印（\0asm）で、1 MB より大きい（代わりの物は 100 byte ほど）。
-curl -fsS -D "$tmp/wasm-head.txt" -o "$tmp/four_keys_view_bg.wasm" "$url/four_keys_view_bg.wasm"
+curl -fsS -D "$tmp/wasm-head.txt" -o "$tmp/screen_bg.wasm" "$url/screen_bg.wasm"
 grep -qix 'content-type: application/wasm' < <(tr -d '\r' <"$tmp/wasm-head.txt")
 grep -qix 'x-content-type-options: nosniff' < <(tr -d '\r' <"$tmp/wasm-head.txt")
-magic=$(head -c 4 "$tmp/four_keys_view_bg.wasm" | od -An -tx1 | tr -d ' \n')
-test "$magic" = 0061736d || ng "/four_keys_view_bg.wasm の頭が wasm の印でない（${magic}）"
-size=$(wc -c <"$tmp/four_keys_view_bg.wasm" | tr -d ' ')
-test "$size" -gt 1048576 || ng "/four_keys_view_bg.wasm が小さい（${size} byte。1 MB より大きいはず）"
+magic=$(head -c 4 "$tmp/screen_bg.wasm" | od -An -tx1 | tr -d ' \n')
+test "$magic" = 0061736d || ng "/screen_bg.wasm の頭が wasm の印でない（${magic}）"
+size=$(wc -c <"$tmp/screen_bg.wasm" | tr -d ' ')
+test "$size" -gt 1048576 || ng "/screen_bg.wasm が小さい（${size} byte。1 MB より大きいはず）"
 # wasm を読む JavaScript: JavaScript の型で、代わりの物の字が無い。
-curl -fsS -D "$tmp/js-head.txt" -o "$tmp/four_keys_view.js" "$url/four_keys_view.js"
+curl -fsS -D "$tmp/js-head.txt" -o "$tmp/screen.js" "$url/screen.js"
 grep -qi '^content-type: text/javascript' < <(tr -d '\r' <"$tmp/js-head.txt")
-if grep -qF 'ci/build-web.sh' "$tmp/four_keys_view.js"; then
-  ng "/four_keys_view.js が代わりの物"
+if grep -qF 'ci/build-web.sh' "$tmp/screen.js"; then
+  ng "/screen.js が代わりの物"
 fi
 
 # 画面と一緒に配る物の許しの文（/licenses/<名>）: 画面の crate の一覧は text で、Rust の std の HTML は、画面より狭い CSP で返る。

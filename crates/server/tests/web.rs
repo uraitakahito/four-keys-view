@@ -1,4 +1,4 @@
-//! 画面を配るパス: `/`（HTML）・`/app.css`・`/boot.js`・`/favicon.svg`・`/four_keys_view.js`・`/four_keys_view_bg.wasm`。
+//! 画面を配るパス: `/`（HTML）・`/app.css`・`/boot.js`・`/favicon.svg`・`/screen.js`・`/screen_bg.wasm`。
 //! - どれも、決まった Content-Type・`Cache-Control: no-cache`・中身の写しの `ETag`（`If-None-Match` が合えば 304）。
 //! - `Accept-Encoding: gzip` の問いには gzip で返す。アクセス制御の層が断る答えは、そのまま。
 //! - `HEAD` の答えの header は、`GET` と同じ。
@@ -26,8 +26,8 @@ const ASSETS: [(&str, &str); 6] = [
     ("/boot.js", "text/javascript; charset=utf-8"),
     // tab の印。無いと、ブラウザが /favicon.ico を取りに来て、console に 404 の誤りが出る。
     ("/favicon.svg", "image/svg+xml"),
-    ("/four_keys_view.js", "text/javascript; charset=utf-8"),
-    ("/four_keys_view_bg.wasm", "application/wasm"),
+    ("/screen.js", "text/javascript; charset=utf-8"),
+    ("/screen_bg.wasm", "application/wasm"),
 ];
 
 /// 画面がまだ build されていない時に、代わりに配る物に書いてある字。
@@ -210,7 +210,7 @@ async fn 入口の_html_は_inline_の_script_と_style_を持たず_配る_file
     // 起こす script は、build した画面の JavaScript を読む。
     let (_, _, boot) = get(&app(), "/boot.js").await;
     let boot = String::from_utf8(boot.to_vec()).unwrap();
-    assert!(boot.contains("from './four_keys_view.js'"), "{boot}");
+    assert!(boot.contains("from './screen.js'"), "{boot}");
 }
 
 #[tokio::test]
@@ -223,9 +223,9 @@ async fn healthz_は_画面が_build_した物か代わりの物かを答え_配
             "ci/build-web.sh の後の build なのに、代わりの物が埋め込まれている"
         );
     }
-    let (_, _, js) = get(&app, "/four_keys_view.js").await;
+    let (_, _, js) = get(&app, "/screen.js").await;
     let js = String::from_utf8(js.to_vec()).unwrap();
-    let (_, _, wasm) = get(&app, "/four_keys_view_bg.wasm").await;
+    let (_, _, wasm) = get(&app, "/screen_bg.wasm").await;
     // どちらも、wasm の頭（`\0asm`）で始まる。
     assert_eq!(&wasm[..4], b"\0asm", "wasm の頭");
     match kind.as_str() {
@@ -376,7 +376,7 @@ async fn gzip_の問いでも_守りの層が断る答えは_そのままの形(
         timeout: Duration::from_millis(200),
         ..four_keys_view::Config::default()
     });
-    let mut request = ask("GET", "/four_keys_view_bg.wasm", &gzip);
+    let mut request = ask("GET", "/screen_bg.wasm", &gzip);
     *request.body_mut() = Stalled::body(Duration::from_secs(3));
     let (status, headers, body) = send(&slow, request).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
