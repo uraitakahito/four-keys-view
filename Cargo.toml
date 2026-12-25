@@ -1,0 +1,27 @@
+# 開発の Four Keys（four-keys の API から読む）を見せる画面と、それを配るサーバー（four-keys-view-server）。
+# server は crates/server、画面（egui。WebAssembly にして server が配る）は crates/app、
+# server と画面の両方が使う物（画面の名と版）は crates/core。
+# データは、four-keys の API（読むだけ）と castlist の API から読む。呼ぶのは、その定義（Smithy。model/ に release の tag から取って置く）から
+# 作った呼ぶ側の crate（crates/four-keys-client/・crates/castlist-client/）。今の段では、まだ server から呼ばない。
+[workspace]
+members = ["crates/server", "crates/core", "crates/app", "crates/four-keys-client", "crates/castlist-client"]
+resolver = "3"
+# 生成した crate は手で直さないので、既定の cargo の命令（clippy・test）からは外す。
+# その中の、定義の例から作った試験（protocol の試験）は、CI が `cargo test --locked -p four_keys_client -p castlist_client` で流す。
+# fmt は生成器が整えた物を、CI の `cargo fmt --all --check` が見る（ci/gen.sh は rust-toolchain.toml の rustfmt で整える）。
+default-members = ["crates/server", "crates/core", "crates/app"]
+
+[workspace.package]
+# 版はここだけに書く（上げ方は docs/src/release.md）。
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

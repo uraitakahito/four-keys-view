@@ -1,0 +1,10 @@
+# four-keys-view の芯: server（crates/server）と、画面（crates/app。WebAssembly）の両方が使う物を置く所。
+# 画面を持たず、async でもない。今あるのは、画面の名と版（src/lib.rs）だけ。
+# 呼ぶ側の crate（crates/four-keys-client・crates/castlist-client）には依らない（画面の wasm に入れないため）。
+[package]
+name = "four-keys-view-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
