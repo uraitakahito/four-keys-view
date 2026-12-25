@@ -284,7 +284,7 @@ async fn どの答えにも_nosniff_と_no_referrer_を付け_画面には_csp_�
             assert_eq!(
                 csp,
                 Some(
-                    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+                    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
                 ),
                 "{path}"
             );

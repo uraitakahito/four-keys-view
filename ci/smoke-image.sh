@@ -57,7 +57,7 @@ for header in 'Host: evil.example' 'Origin: https://evil.example'; do
 done
 
 # 入口: HTML で、CSP が付き（crates/server/src/lib.rs の CSP と同じ字）、inline の script と style が無い（script は src で読むだけ）。
-csp="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+csp="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 curl -fsS -D "$tmp/head.txt" -o "$tmp/index.html" "$url/"
 grep -qi '^content-type: text/html' < <(tr -d '\r' <"$tmp/head.txt")
 grep -qixF "content-security-policy: $csp" < <(tr -d '\r' <"$tmp/head.txt") || ng "入口の CSP が決まりと違う"

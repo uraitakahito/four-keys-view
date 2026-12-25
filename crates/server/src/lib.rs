@@ -26,8 +26,10 @@ pub use crate::licenses::{DEFAULT_DIR as DEFAULT_LICENSES_DIR, HTML_CSP as LICEN
 
 /// 画面の応答に付ける Content-Security-Policy。script と style は、four-keys-view 自身が配る file だけを許す。
 /// 画面は WebAssembly で配るので、`'wasm-unsafe-eval'` で wasm を組んで動かすことだけを許す。
-/// JavaScript の `eval`（`'unsafe-eval'`）と inline の script・style は許さない。
-pub const CSP: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+/// JavaScript の `eval`（`'unsafe-eval'`）と inline の script・`<style>` は許さない。
+/// 要素の `style` 属性だけは `style-src-attr 'unsafe-inline'` で許す。egui の Web 版（eframe 0.38）は、文字の入力を受ける
+/// 見えない要素などの位置を `style` 属性に書くため（断ると console に CSP の違反が出る）。
+pub const CSP: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
 /// 1 つの問い合わせにかけてよい長さ。過ぎれば 503 `Unavailable` で返す。
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
