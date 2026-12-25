@@ -32,12 +32,12 @@ shellcheck ci/*.sh               # ci/ の script の書き方
 
 | 所 | 中身 |
 |---|---|
-| `crates/server/` | server（package `four-keys-view`・binary `four-keys-view-server`）。`src/config.rs` 設定・`src/guard.rs` アクセス制御（時間切れも）・`src/errors.rs` 断る答えの形と字・`src/lib.rs` パス（`/healthz` と、層の重ね方）と設定の既定・`src/web.rs` 画面を配るパス・`src/licenses.rs` 許しの文のパス（`/licenses/<名>`）・`build.rs` build した画面（無ければ代わりの物）を埋め込む支度 |
+| `crates/server/` | server（package `four-keys-view`・binary `four-keys-view-server`）。`src/config.rs` 設定・`src/guard.rs` アクセス制御（時間切れも）・`src/errors.rs` 断る答えの形と字・`src/lib.rs` パス（`/healthz`・`/api/four-keys`・`/api/links` と、層の重ね方）と設定の既定・`src/four_keys.rs` `/api/four-keys` の答えを作る所・`src/upstream.rs` と `src/upstream/` 呼ぶ先（four-keys・castlist）に聞く所（Host は `127.0.0.1` にして送る）・`src/params.rs` 引数の読み・`src/web.rs` 画面を配るパス・`src/licenses.rs` 許しの文のパス（`/licenses/<名>`）・`build.rs` build した画面（無ければ代わりの物）を埋め込む支度 |
 | `crates/server/web-src/` | 画面の入口の HTML・style・起こす script・tab の印（`index.html`・`app.css`・`boot.js`・`favicon.svg`）。inline の script・`<style>` は書かない（CSP が断る。要素の `style` 属性だけは、eframe 0.38 が文字の入力の要素などの位置を書くので許す。egui・eframe の版を上げた時は、ブラウザの試験の「CSP の違反は 0」で、要る許しが増えていないかを見る） |
 | `crates/server/web/` | build した画面（`screen.js`・`screen_bg.wasm`）。`ci/build-web.sh` が置く。**git には入れない** |
-| `crates/app/` | 画面（package `four-keys-view-app`。egui）。`src/lib.rs` 画面（`App`。今は題と「作りかけです」と版の 1 枚）・`src/theme.rs` 色・`src/i18n.rs` 字の言葉（`locales/ja/main.ftl`・`locales/en/main.ftl` を埋め込む。Fluent）・`src/web.rs` ブラウザの入口（wasm の時だけ。`data-` の欄）。native でも build・test でき（`tests/screen.rs` は egui_kittest で部品を名で引く）、eframe・wasm-bindgen は wasm の時だけの依存 |
-| `crates/core/` | 芯（package `four-keys-view-core`）。今は画面の名と版だけ。画面を持たず、async でもない。server と画面の両方が使う（wasm でも build する。呼ぶ側の crate には依らない） |
-| `crates/four-keys-client/`・`crates/castlist-client/` | four-keys・castlist を呼ぶ側の crate（package `four_keys_client`・`castlist_client`）。`model/` の定義から `ci/gen.sh` が作った物で、**手で直さない**。server からは、まだ使わない |
+| `crates/app/` | 画面（package `four-keys-view-app`。egui）。`src/lib.rs` 入口・`src/app.rs` 画面の状態と読みの頼み（`/api/links`・`/api/four-keys`）・`src/four_keys.rs` Four Keys の画面・`src/chart.rs`・`src/table.rs`・`src/parts.rs`・`src/link.rs` 図と表と部品・`src/remote.rs` 読みの状態・`src/theme.rs` 色・`src/i18n.rs` 字の言葉（`locales/ja/main.ftl`・`locales/en/main.ftl` を埋め込む。Fluent）・`src/web.rs` ブラウザの入口（wasm の時だけ。`data-` の欄）。native でも build・test でき（`tests/` は egui_kittest で部品を名で引く）、eframe・wasm-bindgen は wasm の時だけの依存 |
+| `crates/core/` | 芯（package `four-keys-view-core`）。`/api/four-keys` の答えの型と、窓・週ごと・repo ごとの計算、数・期間・字の書き方など。画面を持たず、async でもない。server と画面の両方が使う（wasm でも build する。呼ぶ側の crate には依らない） |
+| `crates/four-keys-client/`・`crates/castlist-client/` | four-keys・castlist を呼ぶ側の crate（package `four_keys_client`・`castlist_client`）。`model/` の定義から `ci/gen.sh` が作った物で、**手で直さない**。server が使う |
 | `model/` | 呼ぶ先の定義（Smithy）。`four-keys/`・`castlist/` は、それぞれの release の tag の `model/model/` から取った物（`ci/gen.sh` が digest で固める）、`smithy-build.json` は呼ぶ側の crate だけを作る設定、`smithy-lock.json` は生成器とその依存の jar の一覧（`ci/gen.sh --lock` が書く） |
 | `e2e/` | 画面のブラウザの試験（Playwright。下の「ブラウザの試験」）。`stub.mjs` 偽の four-keys・castlist・`tests/` 試験 |
 | `ci/` | CI と手元で流す script（下の表） |
@@ -48,7 +48,7 @@ shellcheck ci/*.sh               # ci/ の script の書き方
 `e2e/` は、画面を本物のブラウザ（Playwright の Chromium）で開く試験です。偽の four-keys・castlist（`e2e/stub.mjs`。1 つで両方の代わりをする）と、同じ commit の `four-keys-view-server` を、それぞれ `127.0.0.1:0` で起こし、起きた行の `listen=` から port を読んで向けます（`e2e/playwright.config.ts`）。Node の版は `e2e/.node-version`、依存は `e2e/pnpm-lock.yaml` のとおりで、公開から 2 日たっていない版は入れません（`e2e/pnpm-workspace.yaml`）。
 
 - 見る物: 開くと console の誤りと CSP の違反が無く、画面が起き（`data-state` が `ready`）、題が `four-keys-view`・ブラウザの言葉が `data-lang` に出る・`/healthz` の `web` が `built`。画面は canvas 1 枚なので、`document.body` の `data-` の欄を読みます。
-- 今の server は呼ぶ先に聞かないので、`stub.mjs` は `/healthz` だけに答えます。画面が Four Keys の数を読むようになったら、定義の形の答えを足します。
+- `stub.mjs` は、four-keys の 6 つの操作と castlist の `ListUsage` に、定義の形の作り物の答えを返します（`/healthz` にも答える）。`tests/four-keys.spec.ts` は、`/`・`/?recorded=true`・知らない引数を開いた時の画面を見ます。
 - 公開の文書・README・PR に載せる写しは、e2e の作り物の相手（`e2e/stub.mjs`）から撮る。本物の相手の repo の名を写さない。
 - 起こす server は、既定では `cargo build` してから `target/debug/four-keys-view-server` を使います。`FOUR_KEYS_VIEW_E2E_SERVER` で binary を、`FOUR_KEYS_VIEW_E2E_CHANNEL` で入っているブラウザ（`chrome` など）を指せます。Chromium は `pnpm exec playwright install --only-shell chromium` で入れます。
 
@@ -86,7 +86,7 @@ release の tag（`v*`）では `release.yml` が image を置き、release を�
 
 ## 呼ぶ先の定義
 
-four-keys-view は自分の定義を持たず、four-keys・castlist の定義（Smithy）から作った呼ぶ側の crate で、それぞれを読みます（今の段では、まだ server から呼ばない）。
+four-keys-view は自分の定義を持たず、four-keys・castlist の定義（Smithy）から作った呼ぶ側の crate で、それぞれを読みます（server が呼ぶ。画面はブラウザから同じ源の `/api` だけを読む）。
 
 - 定義（`model/four-keys/`・`model/castlist/`）は、それぞれの release の tag（版は `ci/upstream.env`）の `model/model/` の file を、1 byte も変えずに取った物です。file ごとの digest は `ci/gen.sh` の `PINS` に固めてあり、`ci/gen.sh --check` は取りに行かずに、入れてある file を digest で見ます。固めた file のほかの物が folder に在っても落ちます。
 - 生成した crate（`crates/four-keys-client/`・`crates/castlist-client/`）は repo に入れ、**手で直さない**。workspace の member ですが、既定の命令（`default-members`）の外で、clippy は掛けません（server の crate が引くと `cargo clippy` も見るので、`ci/gen.sh` が `lib.rs` の頭に `#![allow(clippy::all)]` を足します）。fmt は `ci/gen.sh` が `rust-toolchain.toml` の rustfmt で整えた物を、`cargo fmt --all --check` が見ます。

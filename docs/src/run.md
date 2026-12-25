@@ -12,13 +12,14 @@ Apple Container（`container` CLI）で、release の image を動かします�
 
 ## 設定
 
-設定は環境変数 3 つです。起きる時に 1 度読み、形が違えば、訳を出して起きません。空の値は、書かないのと同じです。
+設定は環境変数 4 つです。起きる時に 1 度読み、形が違えば、訳を出して起きません。空の値は、書かないのと同じです。
 
 | 名 | 中身 | 既定 |
 |---|---|---|
 | `FOUR_KEYS_VIEW_LISTEN` | 待ち受ける所。port を `0` にすると、空いた port を OS が選び、起きた時の記録の行に出る | `127.0.0.1:8821`（image の中では `0.0.0.0:8821`。image の既定のままでよい） |
-| `FOUR_KEYS_VIEW_FOUR_KEYS_URL` | four-keys の API の聞く先。`http://<host>:<port>` の形（host は英数字と `.`・`-`、port は 1〜65535。後ろの `/` 1 つは受ける。パス・`https://`・利用者の名は受けない）。今の版は読んで起きた時の行に出すだけで、まだ聞かない | `http://127.0.0.1:8807`（container の外で動かす時だけ届く） |
-| `FOUR_KEYS_VIEW_CASTLIST_URL` | castlist の API の聞く先。形は上と同じ。今の版は読んで起きた時の行に出すだけで、まだ聞かない | `http://127.0.0.1:8802`（container の外で動かす時だけ届く） |
+| `FOUR_KEYS_VIEW_FOUR_KEYS_URL` | four-keys の API の聞く先。`http://<host>:<port>` の形（host は英数字と `.`・`-`、port は 1〜65535。後ろの `/` 1 つは受ける。パス・`https://`・利用者の名は受けない）。画面が `/api/four-keys` を読む時に聞く | `http://127.0.0.1:8807`（container の外で動かす時だけ届く） |
+| `FOUR_KEYS_VIEW_CASTLIST_URL` | castlist の API の聞く先（週ごとの AI の使用の額）。形は上と同じ。画面が `/api/four-keys` を読む時に聞く | `http://127.0.0.1:8802`（container の外で動かす時だけ届く） |
+| `FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL` | 画面の「heptascope で課題ごとに調べる ↗」が開く URL の頭。形は上と同じ。ブラウザが開く先で、server は聞かない（画面には `/api/links` で渡す） | `http://127.0.0.1:8804` |
 
 - container の中の `127.0.0.1` は container 自身で、host の port には届きません。container で動かす時は、呼ぶ先の container の名で `FOUR_KEYS_VIEW_FOUR_KEYS_URL=http://four-keys.box:8080`・`FOUR_KEYS_VIEW_CASTLIST_URL=http://castlist.box:8080` と書きます（既定の network では、Apple Container の DNS が domain `box` の名を答えます。domain の付かない名では届きません）。
 
@@ -33,7 +34,7 @@ container run -d --name four-keys-view -p 127.0.0.1:8821:8821 -m 200M -c 1 -e FO
 
 `latest` は、いちばん新しい版（rc でない）を指す名で、版を出すたびに、release の workflow が終わった時に替わります。版を決めて起こすなら、`latest` を `v<version>`（例 `v0.1.0`）に替えて打ちます。起こした版は「確かめる」の 2 の `version` で見ます。
 
-- four-keys・castlist より先に起こしてもかまいません（起きる時には聞きません）。
+- four-keys・castlist より先に起こしてもかまいません（起きる時には聞きません。画面が読む時に聞き、聞けなかった所にだけ訳を出します）。
 
 > [!WARNING]
 > `-p` には必ず `127.0.0.1:` を書きます。`-p 8821:8821` と書くと LAN に開きます。
@@ -81,7 +82,7 @@ container start four-keys-view
 1. `container list` で `four-keys-view` が `running`。
 2. `curl -fsS http://127.0.0.1:8821/healthz` が `{"now":"…","status":"ok","version":"<version>","web":"built"}` の中身を返す（`version` が起こした版。**`web` が `built`**: 埋め込んだ画面が build した物。`placeholder` なら、画面の入っていない image）。これは four-keys-view 自身が生きているかで、four-keys・castlist には聞きません。
 3. `lsof -nP -iTCP:8821 -sTCP:LISTEN` が `127.0.0.1:8821` だけを出す（`*:` で始まる行があれば LAN に開いている）。
-4. ブラウザで `http://127.0.0.1:8821/` を開き、題「four-keys-view」と「作りかけです」が出る。出ない時は、`container logs four-keys-view` を読みます。頭の行は `four-keys-view <version> listen=0.0.0.0:8821 four_keys=http://four-keys.box:8080 castlist=http://castlist.box:8080` です。
+4. ブラウザで `http://127.0.0.1:8821/` を開き、上の帯に「four-keys-view」と版、その下に週ごと・repo ごとの数が出る（four-keys・castlist に聞けなければ、その所に訳が出る）。出ない時は、`container logs four-keys-view` を読みます。頭の行は `four-keys-view <version> listen=0.0.0.0:8821 four_keys=http://four-keys.box:8080 castlist=http://castlist.box:8080 heptascope_link=http://127.0.0.1:8804` です。
 
 ## 決まり
 
@@ -97,7 +98,7 @@ ci/build-web.sh   # 画面を WebAssembly にして、サーバーが埋め込�
 FOUR_KEYS_VIEW_LISTEN=127.0.0.1:18821 cargo run --bin four-keys-view-server
 ```
 
-ブラウザで `http://127.0.0.1:18821/` を開くと、題と「作りかけです」が出ます。止めるのは Ctrl-C です。
+ブラウザで `http://127.0.0.1:18821/` を開くと、Four Keys の画面が出ます（既定の聞く先は、動かしている four-keys・castlist の port です。公開する写しを撮る時は、上の「決まり」のとおり偽の相手に向けます）。止めるのは Ctrl-C です。
 
 `ci/build-web.sh` を流さずに起こすと、画面の代わりの物が埋め込まれ、ブラウザには「画面を起こせません」の字が出ます。`/healthz` の `web` の欄で、どちらかが分かります（`built` か `placeholder`）。
 
@@ -106,8 +107,8 @@ curl -s http://127.0.0.1:18821/healthz
 # {"now":"…","status":"ok","version":"0.1.0","web":"built"}
 ```
 
-起きた時の記録の行には、版・待ち受ける所・聞く先が出ます。
+起きた時の記録の行には、版・待ち受ける所・聞く先・heptascope の URL の頭が出ます。
 
 ```text
-four-keys-view 0.1.0 listen=127.0.0.1:18821 four_keys=http://127.0.0.1:8807 castlist=http://127.0.0.1:8802
+four-keys-view 0.1.0 listen=127.0.0.1:18821 four_keys=http://127.0.0.1:8807 castlist=http://127.0.0.1:8802 heptascope_link=http://127.0.0.1:8804
 ```

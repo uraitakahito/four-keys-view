@@ -2,7 +2,7 @@
 # image が、空の image の中で起き、/healthz に答え（埋め込んだ画面が build した物で）、外の Host と browser からの書き込みを断り、
 # 入口の HTML が CSP の決まりどおりに出て、画面の wasm が本物で、画面と一緒に配る物の許しの文が /licenses/ で読めて、
 # 止める合図で自分から終わり、起こし直しても答えるかを見る。
-# four-keys・castlist には、まだ聞かない（聞く先は設定で読むだけ）。
+# four-keys・castlist には聞かない（呼ぶ先は起こさないので、/api は見ない。/api はブラウザの試験と server の試験で見る）。
 # 使い方: ci/smoke-image.sh <image>
 # container の名は smoke-four-keys-view で始める（動いている four-keys-view の設定の守りの match（--name four-keys-view など）に当てないため）。
 # 手元で流す時は、名と port を SMOKE_NAME・SMOKE_PORT で替えられる（既定は smoke-four-keys-view と 18821。

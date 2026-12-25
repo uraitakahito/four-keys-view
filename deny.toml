@@ -9,6 +9,9 @@ targets = [
   "aarch64-unknown-linux-musl",
   "wasm32-unknown-unknown",
 ]
+# ureq（と、その先の TLS の crate）は、ehttp の native の時だけの依存。four-keys-view は ehttp を wasm の時にだけ使うので、
+# build しない。cargo-deny は target を辺ごとに見る（wasm の辺の先の、native の辺も拾う）ので、名指して外す。
+exclude = ["ureq"]
 
 # 弱点の見張り（cargo deny check advisories）。CI が PR ごとと週に 1 度流す。
 [advisories]

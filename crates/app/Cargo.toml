@@ -1,5 +1,6 @@
 # four-keys-view の画面（egui）。WebAssembly にして、server（crates/server）が配る。
-# 今あるのは、骨の画面（題と「作りかけです」と版。src/lib.rs）と、字の言葉（src/i18n.rs と locales/）だけ。
+# 今あるのは、開発の Four Keys の画面（前の画面を写した物。src/four_keys.rs）と、その部品（src/chart.rs・src/table.rs・
+# src/parts.rs・src/link.rs）・画面の状態（src/app.rs）・字の言葉（src/i18n.rs と locales/）。
 # ブラウザの入口（src/web.rs）は wasm の時だけ。
 # native でも build・test できる（試験は egui_kittest で、部品を名で引いて見る）。ブラウザに出すのは wasm の時だけ。
 [package]
@@ -17,23 +18,33 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 # 画面の部品。default_fonts は、英数字の font（日本語の字は、web ではブラウザが描いて補う。font を埋め込まない）。
 egui = { version = "0.38.1", default-features = false, features = ["default_fonts"] }
-# 画面の名と版（芯の NAME・VERSION）。
+# 画面の名と版（芯の NAME・VERSION）と、答えの型・数と時刻の字・URL の引数。
 four-keys-view-core = { path = "../core" }
 # 画面の字の言葉（日本語と英語。locales/*/main.ftl を埋め込む）。
 fluent-bundle = "0.16"
+# 答え（芯の型）を JSON から読む。
+serde = "1"
+serde_json = "1"
 
 # ブラウザに出す時だけ要る物。native の依存に、窓の crate（winit。Linux では x11 か wayland の feature が要る）を引き込まない。
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # egui を canvas に描く枠。描くのは wgpu（WebGPU。無ければ WebGL）。accesskit は入れない（画面は canvas 1 枚）。
 eframe = { version = "0.38.1", default-features = false, features = ["wgpu", "default_fonts"] }
+# 同じ源の server の `/api/…` を読む（ブラウザの fetch。CSP の connect-src 'self'）。
+ehttp = { version = "0.8", default-features = false }
 # 誤りを、ブラウザの console に出す。
 log = "0.4"
 # wasm の入口（JavaScript から呼ぶ `WebHandle`）。
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 # 画面を描く canvas と、`document.body` の `data-` の欄・ブラウザの言葉（`navigator.language`）・
-# 起こした時に canvas へ置く focus（`HtmlElement.focus`）。
-web-sys = { version = "0.3", features = ["HtmlCanvasElement", "Window", "Document", "HtmlElement", "DomStringMap", "Navigator"] }
+# 起こした時に canvas へ置く focus（`HtmlElement.focus`）・URL の引数（`location.search`）と、履歴に積む（History）・
+# 戻る・進む（`popstate`）を聞く（EventTarget）。
+web-sys = { version = "0.3", features = ["HtmlCanvasElement", "Window", "Document", "HtmlElement", "DomStringMap", "Navigator", "Location", "History", "EventTarget"] }
+
+[dev-dependencies]
+# 訳の file を読んで、鍵と変数の名を拾う（tests/locales.rs。fluent-bundle が使う物と同じ版）。
+fluent-syntax = "0.12"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 # 画面の部品を、名で引いて見る（絵の比べはしないので、snapshot・wgpu は入れない）。

@@ -1,6 +1,6 @@
-# four-keys-view の server。画面を配る所（アクセス制御・/healthz・画面の file・許しの文の /licenses/）。
-# four-keys・castlist の API を読んで画面の形にして返す所（/api/…）は、次の段で足す（呼ぶ側の crate も、その時に依存に入れる）。
-# data は持たない。鍵も token も持たない。
+# four-keys-view の server。画面を配る所（アクセス制御・/healthz・画面の file・許しの文の /licenses/）と、
+# four-keys・castlist の API を読んで画面の形にして返す所（/api/four-keys・/api/links）。
+# data は持たない（読んだ答えも控えない）。鍵も token も持たない。
 # binary は four-keys-view-server（src/main.rs）。
 [package]
 name = "four-keys-view"
@@ -16,17 +16,28 @@ name = "four-keys-view-server"
 path = "src/main.rs"
 
 [dependencies]
-# 起きた時の記録の行に出す名。
+# 答えの型と、Four Keys の計算（画面と同じ物）。起きた時の記録の行に出す名。
 four-keys-view-core = { path = "../core" }
-axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+# 呼ぶ先を呼ぶ client（four-keys・castlist の定義から作った物。ci/gen.sh）と、それに渡す HTTP の client。
+# TLS の無い HTTP/1.1（hyper の作りの build_http）だけを使うので、features は default-client だけ（rustls・s2n は入れない）。
+four_keys_client = { path = "../four-keys-client" }
+castlist_client = { path = "../castlist-client" }
+aws-smithy-http-client = { version = "1.5.3", default-features = false, features = ["default-client"] }
+aws-smithy-runtime-api = { version = "1", features = ["client", "http-1x"] }
+# 呼ぶ先に渡す・返す時刻の型。
+aws-smithy-types = "1.9.4"
+# json は、/api/… の答え。
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+# 数の決まっていない問い（repo ごとの取り込みの回）を並べて待つ。
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # アクセス制御の層が、本文を上限まで読む・HEAD の答えの本文の大きさを見る。
 http-body = "1"
 http-body-util = "0.1"
 # 配る file の ETag（中身の SHA-256 の頭）。
 sha2 = "0.11"
-# /healthz と、アクセス制御の層が断る答えの JSON。
+# /healthz と、アクセス制御の層が断る答えと、/api/… の誤りの答えの JSON。
 serde_json = "1"
-# /healthz の今の時刻（RFC 3339）。
+# /healthz と /api/four-keys の今の時刻（RFC 3339）。
 time = { version = "0.3", features = ["formatting"] }
 tokio = { version = "1.54", features = ["fs", "rt-multi-thread", "macros", "net", "signal", "time"] }
 # `Accept-Encoding: gzip` の問いに、画面の file などの答えを gzip で返す層。縮め方は gzip だけ。
@@ -38,6 +49,8 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["s
 [dev-dependencies]
 # gzip で返った答えを、試験が開いて中身を比べる（tests/web.rs）。
 flate2 = "1"
+# /api/… の答え（芯の型）を、試験が読む。
+serde = "1"
 # /healthz の now が RFC 3339 の時刻かを、試験が読む。
 time = { version = "0.3", features = ["parsing"] }
 tower = { version = "0.5", features = ["util"] }
