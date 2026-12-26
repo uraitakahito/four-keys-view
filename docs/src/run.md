@@ -103,11 +103,11 @@ FOUR_KEYS_VIEW_LISTEN=127.0.0.1:18821 cargo run --bin four-keys-view-server
 
 ```sh
 curl -s http://127.0.0.1:18821/healthz
-# {"now":"…","status":"ok","version":"0.1.0","web":"built"}
+# {"now":"…","status":"ok","version":"0.2.0","web":"built"}
 ```
 
 起きた時の記録の行には、版・待ち受ける所・聞く先が出ます。
 
 ```text
-four-keys-view 0.1.0 listen=127.0.0.1:18821 four_keys=http://127.0.0.1:8807 castlist=http://127.0.0.1:8802
+four-keys-view 0.2.0 listen=127.0.0.1:18821 four_keys=http://127.0.0.1:8807 castlist=http://127.0.0.1:8802
 ```

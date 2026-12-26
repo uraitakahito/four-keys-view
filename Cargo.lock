@@ -1197,7 +1197,7 @@ dependencies = [
 
 [[package]]
 name = "four-keys-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "aws-smithy-http-client",
  "aws-smithy-runtime-api",
@@ -1223,7 +1223,7 @@ dependencies = [
 
 [[package]]
 name = "four-keys-view-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "eframe",
  "egui",
@@ -1242,7 +1242,7 @@ dependencies = [
 
 [[package]]
 name = "four-keys-view-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "form_urlencoded",
  "serde",
