@@ -5,8 +5,6 @@
 use egui_kittest::Harness;
 use four_keys_view_app::{App, Effect, Failure, Lang};
 
-const LINKS: &str = r#"{"heptascope": "http://127.0.0.1:8804"}"#;
-
 /// 画面を、試験の枠に載せる。日本語の字は試験の font に無いので、幅は見ない。
 pub fn harness(app: App) -> Harness<'static, App> {
     sized(app, egui::vec2(1280.0, 800.0))
@@ -29,16 +27,9 @@ pub fn opened(search: &str, url: &str, answer: Result<Vec<u8>, Failure>) -> Harn
     harness(app)
 }
 
-/// 頼まれた読みのうち、`url` の物に答える（外の画面の URL の読みにも、在れば答える）。
+/// 頼まれた読みのうち、`url` の物に答える。
 pub fn answer_fetch(app: &mut App, url: &str, answer: Result<Vec<u8>, Failure>) {
     let effects = app.take_effects();
-    for effect in &effects {
-        if let Effect::Fetch(fetch) = effect
-            && fetch.url == "/api/links"
-        {
-            app.answered(fetch.id, Ok(LINKS.as_bytes().to_vec()));
-        }
-    }
     let id = effects
         .iter()
         .find_map(|effect| match effect {

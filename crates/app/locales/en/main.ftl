@@ -13,7 +13,6 @@ no-record = No record
 
 # Tables and links
 copy-cell = Copy this cell
-copy-table = Copy as TSV
 link-open = Open in a new tab
 link-copy = Copy the URL
 
@@ -43,7 +42,6 @@ four-keys-mode-all = Including inferred records.
 four-keys-mode-recorded = Showing recorded records only.
 four-keys-to-all = Include inferred
 four-keys-to-recorded = Show recorded only
-four-keys-to-heptascope = Explore by issue in heptascope
 four-keys-weeks = Weekly (all repos combined)
 four-keys-repos = By repo
 four-keys-incidents = Open incidents

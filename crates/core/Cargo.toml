@@ -1,5 +1,5 @@
 # four-keys-view の芯: server（crates/server）と、画面（crates/app。WebAssembly）の両方が使う物を置く所。
-# 画面を持たず、async でもない。答えの型（`GET /api/four-keys`・`GET /api/links`）と、Four Keys の純な計算と、数・時刻・URL の
+# 画面を持たず、async でもない。答えの型（`GET /api/four-keys`）と、Four Keys の純な計算と、数・時刻・URL の
 # 引数の字を置く。HTTP・時計・file には触れない（今の時刻は、呼ぶ側が渡す）。
 # 呼ぶ側の crate（crates/four-keys-client・crates/castlist-client）には依らない（画面の wasm に入れないため）。
 [package]

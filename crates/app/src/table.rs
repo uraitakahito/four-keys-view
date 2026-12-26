@@ -1,7 +1,7 @@
 //! 数の表。見出し 1 行と、行と、計の行。
 //!
 //! - 幅が足りなければ、表だけを横に送る。縦は、画面の側が送る（表の中では送らない）。見えている行だけを描く。
-//! - 字は選んで写せる。升の右クリックで、その升か、表の全部を写せる。
+//! - 字は選んで写せる。升の右クリックで、その升を写せる。
 use egui::{
     Align, Color32, CursorIcon, FontId, Id, Label, Layout, Rect, RichText, ScrollArea, Sense,
     Shape, TextStyle, Ui, UiBuilder, Vec2, pos2, vec2,
@@ -102,19 +102,6 @@ pub struct Table {
 }
 
 impl Table {
-    /// タブで分けた字（表計算の道具に貼れる）。升の中のタブと改行は、空きにする。
-    pub fn tsv(&self) -> String {
-        let clean = |text: String| text.replace(['\t', '\n', '\r'], " ");
-        let head: Vec<String> = self.columns.iter().map(|c| clean(c.head.clone())).collect();
-        let rows = self.rows.iter().chain(&self.foot);
-        let mut lines = vec![head.join("\t")];
-        lines.extend(rows.map(|row| {
-            let cells: Vec<String> = row.iter().map(|cell| clean(cell.copied())).collect();
-            cells.join("\t")
-        }));
-        lines.join("\n") + "\n"
-    }
-
     /// 描く。`id` は、画面の中で 1 つだけの名。
     pub fn show(&self, ui: &mut Ui, id: &str) {
         ScrollArea::horizontal()
@@ -185,7 +172,7 @@ impl Table {
             if ui.is_rect_visible(rect) {
                 for (c, (cell, rect)) in row.iter().zip(split(rect, &widths)).enumerate() {
                     let number = self.columns.get(c).is_some_and(|column| column.number);
-                    self.cell(ui, &fonts, id.with((n, c)), rect, cell, number);
+                    Self::cell(ui, &fonts, id.with((n, c)), rect, cell, number);
                 }
                 line(ui, rect.top());
             }
@@ -193,7 +180,7 @@ impl Table {
         line(ui, area.bottom());
     }
 
-    fn cell(&self, ui: &mut Ui, fonts: &Fonts, id: Id, rect: Rect, cell: &Cell, number: bool) {
+    fn cell(ui: &mut Ui, fonts: &Fonts, id: Id, rect: Rect, cell: &Cell, number: bool) {
         if let Some(ground) = cell.ground {
             ui.painter().rect_filled(rect, 0.0, ground);
         }
@@ -231,10 +218,6 @@ impl Table {
         response.context_menu(|ui| {
             if ui.button(t("copy-cell")).clicked() {
                 ui.ctx().copy_text(cell.copied());
-                ui.close();
-            }
-            if ui.button(t("copy-table")).clicked() {
-                ui.ctx().copy_text(self.tsv());
                 ui.close();
             }
         });
@@ -302,27 +285,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn tsv_は_升の中のタブと改行を空きにし_添えた字を続ける() {
-        let table = Table {
-            columns: vec![
-                Column {
-                    head: "名".to_owned(),
-                    number: false,
-                },
-                Column {
-                    head: "額".to_owned(),
-                    number: true,
-                },
-            ],
-            rows: vec![vec![
-                Cell::new("a\tb\nc"),
-                Cell {
-                    sub: Some("2 回".to_owned()),
-                    ..Cell::new("$1.00")
-                },
-            ]],
-            foot: vec![vec![Cell::new("計"), Cell::new("$1.00")]],
+    fn 写す字は_添えた字を_空きを挟んで後ろに続ける() {
+        let cell = Cell {
+            sub: Some("2 回".to_owned()),
+            ..Cell::new("$1.00")
         };
-        assert_eq!(table.tsv(), "名\t額\na b c\t$1.00 2 回\n計\t$1.00\n");
+        assert_eq!(cell.copied(), "$1.00 2 回");
+        assert_eq!(Cell::new("計").copied(), "計");
     }
 }

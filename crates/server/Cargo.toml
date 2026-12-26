@@ -1,5 +1,5 @@
 # four-keys-view の server。画面を配る所（アクセス制御・/healthz・画面の file・許しの文の /licenses/）と、
-# four-keys・castlist の API を読んで画面の形にして返す所（/api/four-keys・/api/links）。
+# four-keys・castlist の API を読んで画面の形にして返す所（/api/four-keys）。
 # data は持たない（読んだ答えも控えない）。鍵も token も持たない。
 # binary は four-keys-view-server（src/main.rs）。
 [package]
