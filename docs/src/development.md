@@ -21,6 +21,7 @@ ci/check-wording.sh              # repo の字に、1 台の環境や人の手�
 ci/test-check-wording.sh         # 上の見張りが、悪い例を当てるか
 ci/test-docs-only.sh             # PR が文書だけを変えたかの判じ（ci/docs-only.sh。CI の job changes が使う）の試験
 ci/test-pull-image.sh            # image の取りのやり直し（ci/pull-image.sh）の試験（偽の docker で打つ）
+ci/test-push-image.sh            # release の image の置きのやり直し（ci/push-image.sh）の試験（偽の docker で打つ）
 cargo deny --workspace check advisories licenses   # 依存の弱点と license（cargo-deny が要る。CI の job advisories）
 ci/build-web.sh                  # 画面を WebAssembly にして、server が埋め込む置き場に置く
 (cd e2e && pnpm install --frozen-lockfile && pnpm test)   # 画面のブラウザの試験（下の「ブラウザの試験」。先に ci/build-web.sh）
@@ -67,6 +68,7 @@ shellcheck ci/*.sh               # ci/ の script の書き方
 | `check-release-version.sh`・`test-check-release-version.sh` | tag の版が、`Cargo.toml` の版と `CHANGELOG.md` の節（`## <版>`）と合うか（release の workflow が使う）と、その試験 |
 | `is-newest-release.sh`・`test-is-newest-release.sh` | その tag が、rc でない版のうちいちばん新しいか（`latest` を付けるかの判じ）と、その試験 |
 | `check-image-absent.sh`・`test-check-image-absent.sh` | その版の image がまだ registry に無いか（同じ版を 2 度置かない）と、その試験 |
+| `push-image.sh`・`test-push-image.sh` | release の image を registry に置く（ghcr.io が「unknown blob」などで断ったら、置くだけをやり直す）と、その試験 |
 
 ## CI が流す job
 

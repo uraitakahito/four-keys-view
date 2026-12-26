@@ -34,6 +34,10 @@
         "run": ["ci/test-pull-image.sh"],
       },
       {
+        "name": "test-push-image",
+        "run": ["ci/test-push-image.sh"],
+      },
+      {
         "name": "check-release-version",
         "run": ["ci/test-check-release-version.sh"],
       },
