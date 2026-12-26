@@ -2,8 +2,7 @@
 //!
 //! 今あるのは: 設定（[`config`]）・アクセス制御の層（`guard.rs`）・`/healthz`・画面を配るパス（`/` と、その script・style・wasm・
 //! tab の印。`web.rs`）・画面と一緒に配る物の許しの文（`/licenses/<名>`。`licenses.rs`）・画面が読むパス（`/api/four-keys`。
-//! `four_keys.rs`。four-keys と castlist の API を読んで、画面の形にして返す。呼ぶ所は `upstream.rs`。引数は `params.rs`）と、
-//! 画面が開く外の URL の頭（`/api/links`）。
+//! `four_keys.rs`。four-keys と castlist の API を読んで、画面の形にして返す。呼ぶ所は `upstream.rs`。引数は `params.rs`）。
 //! data は持たない（読んだ答えも控えない）。鍵も token も持たない。
 pub mod config;
 mod errors;
@@ -18,13 +17,12 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use axum::Router;
 use axum::extract::Path;
 use axum::http::{HeaderMap, header};
 use axum::middleware;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use axum::{Json, Router};
-use four_keys_view_core::links::Links;
 use tower_http::compression::CompressionLayer;
 
 use crate::upstream::Upstreams;
@@ -56,8 +54,6 @@ pub struct Config {
     pub four_keys: String,
     /// castlist の API の聞く先（`http://<host>:<port>`。既定は [`config::DEFAULT_CASTLIST_URL`]）。
     pub castlist: String,
-    /// 画面が heptascope を開く URL の頭（`http://<host>:<port>`。既定は [`config::DEFAULT_HEPTASCOPE_LINK_URL`]）。
-    pub heptascope_link: String,
 }
 
 impl Default for Config {
@@ -67,18 +63,16 @@ impl Default for Config {
             licenses_dir: PathBuf::from(DEFAULT_LICENSES_DIR),
             four_keys: config::DEFAULT_FOUR_KEYS_URL.to_owned(),
             castlist: config::DEFAULT_CASTLIST_URL.to_owned(),
-            heptascope_link: config::DEFAULT_HEPTASCOPE_LINK_URL.to_owned(),
         }
     }
 }
 
 impl Config {
-    /// 読んだ設定（環境変数）の聞く先と URL の頭を使う設定。ほかは既定。
+    /// 読んだ設定（環境変数）の聞く先を使う設定。ほかは既定。
     pub fn from_settings(settings: &config::Settings) -> Self {
         Self {
             four_keys: settings.four_keys.url(),
             castlist: settings.castlist.url(),
-            heptascope_link: settings.heptascope_link.clone(),
             ..Self::default()
         }
     }
@@ -92,9 +86,6 @@ pub fn app() -> Router {
 /// 動かす Router（設定を渡す）。
 pub fn app_with(config: Config) -> Router {
     let upstreams = Arc::new(Upstreams::new(&config.four_keys, &config.castlist));
-    let links = Links {
-        heptascope: config.heptascope_link,
-    };
     let licenses_dir = Arc::new(config.licenses_dir);
     let mut router = Router::new()
         .route("/healthz", get(healthz))
@@ -107,8 +98,7 @@ pub fn app_with(config: Config) -> Router {
         .route(
             four_keys_view_core::four_keys::API,
             get(four_keys::four_keys).with_state(upstreams),
-        )
-        .route("/api/links", get(move || async move { Json(links) }));
+        );
     for (n, asset) in web::ASSETS.iter().enumerate() {
         router = router.route(
             asset.path,

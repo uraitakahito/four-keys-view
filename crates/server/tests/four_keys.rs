@@ -12,7 +12,6 @@ use four_keys_view_core::clock::{self, parse};
 use four_keys_view_core::four_keys::{
     CostGap, FourKeys, Gap, Incident, Report, WEEK, changes_from, window,
 };
-use four_keys_view_core::links::Links;
 use four_keys_view_core::query::one;
 use four_keys_view_core::section::Section;
 use four_keys_view_core::text::Text;
@@ -252,17 +251,4 @@ async fn 使用量の行が多すぎれば_読んだ分の額と_止めた訳を
         })
     );
     assert_eq!(asked(&castlist, "/api/usage").len(), 50);
-}
-
-#[tokio::test]
-async fn links_は_設定の_heptascope_の頭を返す() {
-    let app = common::app();
-    let links: Links = read(&app, "/api/links").await;
-    assert_eq!(links.heptascope, "http://127.0.0.1:8804");
-    let app = common::app_with(four_keys_view::Config {
-        heptascope_link: "http://127.0.0.1:18804".to_owned(),
-        ..four_keys_view::Config::default()
-    });
-    let links: Links = read(&app, "/api/links").await;
-    assert_eq!(links.heptascope, "http://127.0.0.1:18804");
 }

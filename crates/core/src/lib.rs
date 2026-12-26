@@ -3,13 +3,11 @@
 //! ここには、native でも WebAssembly でも build できる物だけを置く（HTTP・時計・file には触れない。今の時刻は、呼ぶ側が渡す）。
 //!
 //! - [`four_keys`]: `GET /api/four-keys` の答えと、その計算（窓・週ごと・repo ごと・取り込みの今）。
-//! - [`links`]: `GET /api/links` の答え（ブラウザが開く、外の画面の URL の頭）。
 //! - [`section`]・[`text`]・[`problem`]: 節ごとの成否・画面に出す字（訳の鍵と値）・誤りの答えの本文。
 //! - [`clock`]・[`number`]・[`period`]・[`query`]・[`usage`]: 時刻・数の字・期間・URL の引数・使用量の行を読むのを止めた訳。
 
 pub mod clock;
 pub mod four_keys;
-pub mod links;
 pub mod number;
 pub mod period;
 pub mod problem;

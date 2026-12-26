@@ -169,17 +169,12 @@ fn 棒は_重ねると_週の数を出す() {
 }
 
 #[test]
-fn 記した物だけに切り替える_link_と_heptascope_への_link() {
+fn 記した物だけに切り替える_link() {
     let mut harness = shown(Lang::Ja, report());
-    harness
-        .get_by_label("heptascope で課題ごとに調べる ↗")
-        .click();
-    harness.run();
     harness.get_by_label("記した物だけを出す").click();
     harness.run();
     let effects = harness.state_mut().take_effects();
     assert!(effects.contains(&Effect::Push("/?recorded=true".to_owned())));
-    assert!(effects.contains(&Effect::Open("http://127.0.0.1:8804/".to_owned())));
 
     let mut app = App::new(Lang::Ja, "?recorded=true");
     let url = "/api/four-keys?recorded=true";

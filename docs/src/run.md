@@ -19,7 +19,6 @@ Apple Container（`container` CLI）で、release の image を動かします�
 | `FOUR_KEYS_VIEW_LISTEN` | 待ち受ける所。port を `0` にすると、空いた port を OS が選び、起きた時の記録の行に出る | `127.0.0.1:8821`（image の中では `0.0.0.0:8821`。image の既定のままでよい） |
 | `FOUR_KEYS_VIEW_FOUR_KEYS_URL` | four-keys の API の聞く先。`http://<host>:<port>` の形（host は英数字と `.`・`-`、port は 1〜65535。後ろの `/` 1 つは受ける。パス・`https://`・利用者の名は受けない）。画面が `/api/four-keys` を読む時に聞く | `http://127.0.0.1:8807`（container の外で動かす時だけ届く） |
 | `FOUR_KEYS_VIEW_CASTLIST_URL` | castlist の API の聞く先（週ごとの AI の使用の額）。形は上と同じ。画面が `/api/four-keys` を読む時に聞く | `http://127.0.0.1:8802`（container の外で動かす時だけ届く） |
-| `FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL` | 画面の「heptascope で課題ごとに調べる ↗」が開く URL の頭。形は上と同じ。ブラウザが開く先で、server は聞かない（画面には `/api/links` で渡す） | `http://127.0.0.1:8804` |
 
 - container の中の `127.0.0.1` は container 自身で、host の port には届きません。container で動かす時は、呼ぶ先の container の名で `FOUR_KEYS_VIEW_FOUR_KEYS_URL=http://four-keys.box:8080`・`FOUR_KEYS_VIEW_CASTLIST_URL=http://castlist.box:8080` と書きます（既定の network では、Apple Container の DNS が domain `box` の名を答えます。domain の付かない名では届きません）。
 
@@ -82,7 +81,7 @@ container start four-keys-view
 1. `container list` で `four-keys-view` が `running`。
 2. `curl -fsS http://127.0.0.1:8821/healthz` が `{"now":"…","status":"ok","version":"<version>","web":"built"}` の中身を返す（`version` が起こした版。**`web` が `built`**: 埋め込んだ画面が build した物。`placeholder` なら、画面の入っていない image）。これは four-keys-view 自身が生きているかで、four-keys・castlist には聞きません。
 3. `lsof -nP -iTCP:8821 -sTCP:LISTEN` が `127.0.0.1:8821` だけを出す（`*:` で始まる行があれば LAN に開いている）。
-4. ブラウザで `http://127.0.0.1:8821/` を開き、上の帯に「four-keys-view」と版、その下に週ごと・repo ごとの数が出る（four-keys・castlist に聞けなければ、その所に訳が出る）。出ない時は、`container logs four-keys-view` を読みます。頭の行は `four-keys-view <version> listen=0.0.0.0:8821 four_keys=http://four-keys.box:8080 castlist=http://castlist.box:8080 heptascope_link=http://127.0.0.1:8804` です。
+4. ブラウザで `http://127.0.0.1:8821/` を開き、上の帯に「four-keys-view」と版、その下に週ごと・repo ごとの数が出る（four-keys・castlist に聞けなければ、その所に訳が出る）。出ない時は、`container logs four-keys-view` を読みます。頭の行は `four-keys-view <version> listen=0.0.0.0:8821 four_keys=http://four-keys.box:8080 castlist=http://castlist.box:8080` です。
 
 ## 決まり
 
@@ -107,8 +106,8 @@ curl -s http://127.0.0.1:18821/healthz
 # {"now":"…","status":"ok","version":"0.1.0","web":"built"}
 ```
 
-起きた時の記録の行には、版・待ち受ける所・聞く先・heptascope の URL の頭が出ます。
+起きた時の記録の行には、版・待ち受ける所・聞く先が出ます。
 
 ```text
-four-keys-view 0.1.0 listen=127.0.0.1:18821 four_keys=http://127.0.0.1:8807 castlist=http://127.0.0.1:8802 heptascope_link=http://127.0.0.1:8804
+four-keys-view 0.1.0 listen=127.0.0.1:18821 four_keys=http://127.0.0.1:8807 castlist=http://127.0.0.1:8802
 ```

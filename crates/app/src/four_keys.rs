@@ -1,13 +1,13 @@
 //! Four Keys の画面: 開発の 4 つの数。週ごとの棒の図と表・repo ごとの表・今の状態。前の画面（`/four-keys/`）を写した物
 //! （four-keys-view では `/`。切り替えの link も `/?…`）。
 use egui::{RichText, ScrollArea, Ui};
+use four_keys_view_core::clock;
 use four_keys_view_core::four_keys::{
     CostGap, FourKeys, Metrics, PATH, RepoRow, Report, WEEK, Week, week_name,
 };
 use four_keys_view_core::number::{count, dollars};
 use four_keys_view_core::section::Section;
 use four_keys_view_core::usage::Cut;
-use four_keys_view_core::{clock, links::Links};
 
 use crate::chart::{Bar, Bars};
 use crate::i18n::{t, t_with, text};
@@ -20,8 +20,8 @@ use crate::theme::colors;
 const WIDE: f32 = 1200.0;
 const WEEKS: f32 = 600.0;
 
-/// 描く。`links` は、外の画面の URL（まだ読めていなければ無い）。
-pub fn show(ui: &mut Ui, data: &FourKeys, links: Option<&Links>, follow: &mut Vec<Follow>) {
+/// 描く。
+pub fn show(ui: &mut Ui, data: &FourKeys, follow: &mut Vec<Follow>) {
     ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
         let report = &data.report;
         window(ui, data);
@@ -33,10 +33,6 @@ pub fn show(ui: &mut Ui, data: &FourKeys, links: Option<&Links>, follow: &mut Ve
                 ui.label(t("four-keys-mode-all"));
                 let recorded = format!("{PATH}?recorded=true");
                 link(ui, &t("four-keys-to-recorded"), &recorded, follow);
-            }
-            if let Some(links) = links {
-                ui.separator();
-                heptascope(ui, links, follow);
             }
         });
         if ui.available_width() < WIDE {
@@ -55,12 +51,6 @@ pub fn show(ui: &mut Ui, data: &FourKeys, links: Option<&Links>, follow: &mut Ve
         now(ui, report);
         notes(ui, data.recorded);
     });
-}
-
-/// 課題ごとに調べる、外の画面への link。
-fn heptascope(ui: &mut Ui, links: &Links, follow: &mut Vec<Follow>) {
-    let label = format!("{} ↗", t("four-keys-to-heptascope"));
-    link(ui, &label, &format!("{}/", links.heptascope), follow);
 }
 
 /// 窓。

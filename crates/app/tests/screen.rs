@@ -31,7 +31,7 @@ fn 上の帯に題と版を出し_読む間は読み込み中() {
 }
 
 #[test]
-fn 開くと_外の画面の頭と_four_keys_を読む() {
+fn 開くと_four_keys_を読む() {
     let mut app = App::new(Lang::Ja, "?recorded=true");
     let urls: Vec<String> = app
         .take_effects()
@@ -41,7 +41,7 @@ fn 開くと_外の画面の頭と_four_keys_を読む() {
             _ => None,
         })
         .collect();
-    assert_eq!(urls, ["/api/links", "/api/four-keys?recorded=true"]);
+    assert_eq!(urls, ["/api/four-keys?recorded=true"]);
     assert_eq!(app.lang(), Lang::Ja);
 }
 

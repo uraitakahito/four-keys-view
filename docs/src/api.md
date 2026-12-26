@@ -5,7 +5,6 @@
 | 道 | 中身 | 聞く先 |
 |---|---|---|
 | `GET /api/four-keys` | 窓・記した物だけか・読んだ物（週ごと・repo ごと・今の状態） | four-keys の `GetMetrics`・`ListChanges`・`ListIncidents`・`ListGaps`・`ListRepos`・`GetSyncState` と、castlist の `ListUsage` |
-| `GET /api/links` | 画面が開く外の画面の URL の頭（`{"heptascope":"http://127.0.0.1:8804"}`） | 聞かない（設定 `FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL` の値） |
 
 道と引数の名は、前の画面のサーバーの `/api/four-keys` と同じです。
 

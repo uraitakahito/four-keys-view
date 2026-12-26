@@ -42,7 +42,6 @@ four-keys-mode-all = 推し量りも含めて出しています。
 four-keys-mode-recorded = 記した物だけを出しています。
 four-keys-to-all = 推し量りも含めて出す
 four-keys-to-recorded = 記した物だけを出す
-four-keys-to-heptascope = heptascope で課題ごとに調べる
 four-keys-weeks = 週ごと（すべての repo の合計）
 four-keys-repos = repo ごと
 four-keys-incidents = 開いた障害

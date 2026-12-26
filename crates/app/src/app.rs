@@ -3,7 +3,6 @@
 //! HTTP・URL・ブラウザには触れない。頼みたいことは [`Effect`] で出し、外（ブラウザの入口 `web.rs` か、試験）が行う。
 use egui::{CentralPanel, Panel, RichText, Ui};
 use four_keys_view_core::four_keys::{API, FourKeys, PATH};
-use four_keys_view_core::links::Links;
 use four_keys_view_core::query::{self, Pairs};
 use four_keys_view_core::{NAME, VERSION};
 
@@ -43,7 +42,6 @@ pub struct App {
     lang: Lang,
     /// 今の URL の引数（画面の path は [`PATH`] だけ）。
     query: Pairs,
-    links: Remote<Links>,
     four_keys: Remote<FourKeys>,
     effects: Vec<Effect>,
     /// 次の読みの頼みの番号。
@@ -56,7 +54,6 @@ impl App {
         let mut app = Self {
             lang,
             query: Pairs::new(),
-            links: Remote::default(),
             four_keys: Remote::default(),
             effects: Vec::new(),
             next_id: 0,
@@ -77,7 +74,6 @@ impl App {
 
     /// 読みの答えを受ける。
     pub fn answered(&mut self, id: u64, answer: Result<Vec<u8>, Failure>) {
-        self.links.answered(id, &answer);
         self.four_keys.answered(id, &answer);
     }
 
@@ -87,11 +83,8 @@ impl App {
         self.reload();
     }
 
-    /// 読み直す（外の画面の URL も、まだ読めていなければ読む）。引数は、そのまま server に渡す（確かめるのは server）。
+    /// 読み直す。引数は、そのまま server に渡す（確かめるのは server）。
     pub fn reload(&mut self) {
-        if self.links.data().is_none() {
-            self.fetch("/api/links", |app| &mut app.links);
-        }
         let url = query::url(API, &self.query);
         self.fetch(&url, |app| &mut app.four_keys);
     }
@@ -130,7 +123,7 @@ impl App {
         let mut reload = false;
         CentralPanel::default().show(ui, |ui| {
             reload = remote(ui, &self.four_keys, |ui, data| {
-                four_keys::show(ui, data, self.links.data(), &mut follow);
+                four_keys::show(ui, data, &mut follow);
             });
         });
         if reload {
