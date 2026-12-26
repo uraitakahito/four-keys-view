@@ -5,9 +5,11 @@
 //! | `FOUR_KEYS_VIEW_LISTEN` | 待ち受ける所 | `127.0.0.1:8821` |
 //! | `FOUR_KEYS_VIEW_FOUR_KEYS_URL` | four-keys の API の聞く先。`http://<host>:<port>` の形 | `http://127.0.0.1:8807` |
 //! | `FOUR_KEYS_VIEW_CASTLIST_URL` | castlist の API の聞く先。`http://<host>:<port>` の形 | `http://127.0.0.1:8802` |
+//! | `FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL` | 画面から heptascope を開く URL の頭。`http://<host>:<port>` の形 | `http://127.0.0.1:8804` |
 //!
 //! ここに無い名は読まない。空の値は、無いのと同じ。
-//! 聞く先は、server だけが読む先（画面は読まず、CSP にも書かない）。今の段では、読んで起きた時の記録の行に出すだけで、まだ聞かない。
+//! 聞く先は、server だけが読む先（画面は読まず、CSP にも書かない）。heptascope の URL の頭は、ブラウザが link で開く先
+//! （server は聞かない。画面には `/api/links` で渡す）。
 
 /// 待ち受ける所の既定。host の中からだけ届く所。
 pub const DEFAULT_LISTEN: &str = "127.0.0.1:8821";
@@ -18,6 +20,9 @@ pub const DEFAULT_FOUR_KEYS_URL: &str = "http://127.0.0.1:8807";
 /// castlist の API の聞く先の既定。
 pub const DEFAULT_CASTLIST_URL: &str = "http://127.0.0.1:8802";
 
+/// heptascope を開く URL の頭の既定。
+pub const DEFAULT_HEPTASCOPE_LINK_URL: &str = "http://127.0.0.1:8804";
+
 /// 読んだ設定。
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
@@ -27,6 +32,8 @@ pub struct Settings {
     pub four_keys: Upstream,
     /// castlist の API の聞く先（`FOUR_KEYS_VIEW_CASTLIST_URL`）。
     pub castlist: Upstream,
+    /// 画面から heptascope を開く URL の頭（`FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL`。`http://<host>:<port>`。後ろの `/` は無い）。
+    pub heptascope_link: String,
 }
 
 /// 呼ぶ先の API の聞く先。
@@ -65,6 +72,12 @@ impl Settings {
             listen: get("FOUR_KEYS_VIEW_LISTEN").unwrap_or_else(|| DEFAULT_LISTEN.to_owned()),
             four_keys: upstream("FOUR_KEYS_VIEW_FOUR_KEYS_URL", DEFAULT_FOUR_KEYS_URL)?,
             castlist: upstream("FOUR_KEYS_VIEW_CASTLIST_URL", DEFAULT_CASTLIST_URL)?,
+            // 開く先も、聞く先と同じ形だけを受ける。
+            heptascope_link: upstream(
+                "FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL",
+                DEFAULT_HEPTASCOPE_LINK_URL,
+            )?
+            .url(),
         })
     }
 }
@@ -112,6 +125,8 @@ mod tests {
         assert_eq!(settings.four_keys.url(), "http://127.0.0.1:8807");
         assert_eq!(settings.castlist.authority, "127.0.0.1:8802");
         assert_eq!(settings.castlist.url(), "http://127.0.0.1:8802");
+        assert_eq!(settings.heptascope_link, "http://127.0.0.1:8804");
+        assert_eq!(DEFAULT_HEPTASCOPE_LINK_URL, "http://127.0.0.1:8804");
         assert_eq!(DEFAULT_LISTEN, "127.0.0.1:8821");
         assert_eq!(DEFAULT_FOUR_KEYS_URL, "http://127.0.0.1:8807");
         assert_eq!(DEFAULT_CASTLIST_URL, "http://127.0.0.1:8802");
@@ -123,15 +138,21 @@ mod tests {
             ("FOUR_KEYS_VIEW_LISTEN", "127.0.0.1:18821"),
             ("FOUR_KEYS_VIEW_FOUR_KEYS_URL", "http://four-keys.box:8080"),
             ("FOUR_KEYS_VIEW_CASTLIST_URL", "http://castlist.box:8080"),
+            (
+                "FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL",
+                "http://127.0.0.1:18804/",
+            ),
         ])
         .unwrap();
         assert_eq!(settings.listen, "127.0.0.1:18821");
         assert_eq!(settings.four_keys.authority, "four-keys.box:8080");
         assert_eq!(settings.castlist.authority, "castlist.box:8080");
+        assert_eq!(settings.heptascope_link, "http://127.0.0.1:18804");
         let empty = read(&[
             ("FOUR_KEYS_VIEW_LISTEN", ""),
             ("FOUR_KEYS_VIEW_FOUR_KEYS_URL", ""),
             ("FOUR_KEYS_VIEW_CASTLIST_URL", ""),
+            ("FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL", ""),
         ])
         .unwrap();
         assert_eq!(empty, read(&[]).unwrap());
@@ -153,6 +174,7 @@ mod tests {
         for name in [
             "FOUR_KEYS_VIEW_FOUR_KEYS_URL",
             "FOUR_KEYS_VIEW_CASTLIST_URL",
+            "FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL",
         ] {
             for url in [
                 "127.0.0.1:8807",

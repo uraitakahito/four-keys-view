@@ -1,54 +1,32 @@
-//! 画面の字の言葉（日本語と英語）。字は Fluent の file（`locales/<言葉>/main.ftl`）に置き、build の時に埋め込む。
+//! 画面の字（日本語と英語）。訳の file（`locales/<言語>/main.ftl`。Fluent の書き方）を build の時に埋め込み、鍵で引く。
 //!
-//! - [`Lang`] は、言葉。ブラウザの言葉（[`Lang::from_browser`]。`ja` で始まれば日本語、ほかは英語）で決める。
-//! - [`Lang::t`]・[`Lang::f`] は、字の名から字を引く（引数は [`Lang::f`]）。無い名は、名をそのまま返す（試験が、どちらの file にも
-//!   同じ名が在ることを見る）。
+//! - 言語は、ブラウザの言葉で決める（[`Lang::from_browser`]。`ja` で始まれば日本語、ほかは英語）。
 //!
-//! 字の中の引数の前後に、Fluent が既定で入れる向きの印（U+2068・U+2069）は入れない（egui は、それを描けない字として描く）。
-use std::sync::OnceLock;
+//! - 画面の code が引くのは [`t`]（差し込みの無い字）と [`t_with`]（差し込みの有る字）。**鍵は、いつも字（`"nav-home"`）で書く**。
+//!   試験（`tests/locales.rs`）が、code の鍵と渡す変数の名を拾い、訳の file と突き合わせる。
+//! - server が答えに書いた訳（[`Text`]）は [`text`] で組む。server の code の鍵も、同じ試験が突き合わせる。
+//! - 引けない鍵は、`t`・`t_with` なら試験と手元で panic する（作りの誤り）。`text` では、鍵と値をそのまま出す（開いたままの画面が、
+//!   版の新しい server の、知らない訳を受けることが在る）。
+//! - 今の言語は、糸ごとに 1 つ持つ（画面は 1 本の糸で描く）。引いた字を画面の状態に持ち越さない（言語を替えても残るため）。
+use std::cell::Cell;
 
-use fluent_bundle::concurrent::FluentBundle;
-use fluent_bundle::{FluentArgs, FluentResource, FluentValue};
+use fluent_bundle::{FluentArgs, FluentBundle, FluentResource, FluentValue};
+use four_keys_view_core::text::{Arg, Text};
 
-/// 言葉。
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+/// 画面の言語。
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Lang {
     #[default]
     Ja,
     En,
 }
 
-/// 埋め込む字の file。
-const JA: &str = include_str!("../locales/ja/main.ftl");
-const EN: &str = include_str!("../locales/en/main.ftl");
-
-/// 言葉ごとの、字の束（初めて引いた時に 1 度作る）。
-struct Bundles {
-    ja: FluentBundle<FluentResource>,
-    en: FluentBundle<FluentResource>,
-}
-
-fn bundle(code: &str, source: &str) -> FluentBundle<FluentResource> {
-    let id = code.parse().expect("言葉の名");
-    let mut bundle = FluentBundle::new_concurrent(vec![id]);
-    bundle.set_use_isolating(false);
-    // 埋め込む file の形の誤りは、試験（`どちらの_file_も読め_同じ名を持つ`）が見る。
-    let resource = FluentResource::try_new(source.to_owned()).unwrap_or_else(|(r, _)| r);
-    bundle.add_resource_overriding(resource);
-    bundle
-}
-
-fn bundles() -> &'static Bundles {
-    static BUNDLES: OnceLock<Bundles> = OnceLock::new();
-    BUNDLES.get_or_init(|| Bundles {
-        ja: bundle("ja", JA),
-        en: bundle("en", EN),
-    })
-}
-
 impl Lang {
-    /// 言葉の字（`ja`・`en`。`data-lang` に書く）。
-    pub fn code(self) -> &'static str {
+    /// どの言語も。
+    pub const ALL: [Self; 2] = [Self::Ja, Self::En];
+
+    /// id（`ja`・`en`。`data-lang` に書く）。
+    pub fn id(self) -> &'static str {
         match self {
             Self::Ja => "ja",
             Self::En => "en",
@@ -64,74 +42,103 @@ impl Lang {
         }
     }
 
-    /// 名 `id` の字。
-    pub fn t(self, id: &str) -> String {
-        self.format(id, None)
-    }
-
-    /// 名 `id` の字（引数を埋める）。
-    pub fn f<'a>(self, id: &str, args: &[(&str, FluentValue<'a>)]) -> String {
-        let mut fluent = FluentArgs::new();
-        for (name, value) in args {
-            fluent.set(*name, value.clone());
+    fn source(self) -> &'static str {
+        match self {
+            Self::Ja => include_str!("../locales/ja/main.ftl"),
+            Self::En => include_str!("../locales/en/main.ftl"),
         }
-        self.format(id, Some(&fluent))
     }
+}
 
-    fn format(self, id: &str, args: Option<&FluentArgs<'_>>) -> String {
-        let b = bundles();
-        let bundle = match self {
-            Self::Ja => &b.ja,
-            Self::En => &b.en,
-        };
-        let Some(pattern) = bundle.get_message(id).and_then(|m| m.value()) else {
-            return id.to_owned();
-        };
-        let mut errors = Vec::new();
-        bundle
-            .format_pattern(pattern, args, &mut errors)
-            .into_owned()
+thread_local! {
+    static LANG: Cell<Lang> = const { Cell::new(Lang::Ja) };
+    /// 字を引く束（[`Lang::ALL`] の順）。
+    static BUNDLES: [FluentBundle<FluentResource>; 2] = Lang::ALL.map(bundle);
+}
+
+/// 訳の file を読む。字は埋め込んだ物なので、読めなければ作りの誤り（panic）。
+fn bundle(lang: Lang) -> FluentBundle<FluentResource> {
+    let mut bundle = FluentBundle::new(vec![lang.id().parse().expect("言語の名")]);
+    // 差し込んだ値の前後に、向きを隔てる印（U+2068・U+2069）を入れない（font に無い字で、四角に描かれうる）。
+    bundle.set_use_isolating(false);
+    let resource = FluentResource::try_new(lang.source().to_owned())
+        .unwrap_or_else(|(_, errors)| panic!("{}.ftl を読めない: {errors:?}", lang.id()));
+    bundle
+        .add_resource(resource)
+        .unwrap_or_else(|errors| panic!("{}.ftl の鍵が重なる: {errors:?}", lang.id()));
+    bundle
+}
+
+/// 今の言語。
+pub fn lang() -> Lang {
+    LANG.with(Cell::get)
+}
+
+/// 今の言語を置く。
+pub fn set(lang: Lang) {
+    LANG.with(|now| now.set(lang));
+}
+
+/// 鍵 `key` の字（差し込みの無い字）。
+pub fn t(key: &str) -> String {
+    must(key, &FluentArgs::new())
+}
+
+/// 鍵 `key` の字に、`args`（変数の名と値）を差し込んだ物。
+pub fn t_with<'a>(key: &str, args: impl IntoIterator<Item = (&'a str, FluentValue<'a>)>) -> String {
+    must(key, &args.into_iter().collect())
+}
+
+fn must(key: &str, args: &FluentArgs<'_>) -> String {
+    format(key, args).unwrap_or_else(|why| {
+        debug_assert!(false, "{} の {key}: {why}", lang().id());
+        key.to_owned()
+    })
+}
+
+/// server が書いた訳。
+pub fn text(text: &Text) -> String {
+    match text {
+        Text::Plain(text) => text.clone(),
+        Text::Keyed { key, values } => {
+            let args = values
+                .iter()
+                .map(|(name, value)| (name.as_str(), arg(value)))
+                .collect();
+            format(key, &args).unwrap_or_else(|_| text.to_string())
+        }
     }
+}
+
+fn arg(value: &Arg) -> FluentValue<'static> {
+    match value {
+        Arg::Num(n) => FluentValue::from(*n),
+        Arg::Str(text) => FluentValue::from(text.clone()),
+        Arg::List { list } => FluentValue::from(list.join(&t("list-separator"))),
+        Arg::Text(inner) => FluentValue::from(text(inner)),
+    }
+}
+
+fn format(key: &str, args: &FluentArgs<'_>) -> Result<String, String> {
+    BUNDLES.with(|bundles| {
+        let bundle = &bundles[lang() as usize];
+        let pattern = bundle
+            .get_message(key)
+            .and_then(|message| message.value())
+            .ok_or("鍵が無い")?;
+        let mut errors = Vec::new();
+        let text = bundle.format_pattern(pattern, Some(args), &mut errors);
+        if errors.is_empty() {
+            Ok(text.into_owned())
+        } else {
+            Err(format!("{errors:?}"))
+        }
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// file の中の、字の名（行の頭の `名 =`）。
-    fn ids(source: &str) -> Vec<&str> {
-        let mut ids: Vec<&str> = source
-            .lines()
-            .filter(|l| !l.starts_with([' ', '#', '*', '[']) && l.contains(" ="))
-            .filter_map(|l| l.split_once(" =").map(|(id, _)| id.trim()))
-            .collect();
-        ids.sort_unstable();
-        ids
-    }
-
-    #[test]
-    fn どちらの_file_も読め_同じ名を持つ() {
-        for source in [JA, EN] {
-            if let Err((_, errors)) = FluentResource::try_new(source.to_owned()) {
-                panic!("{errors:?}");
-            }
-        }
-        assert_eq!(ids(JA), ids(EN));
-        assert!(!ids(JA).is_empty());
-    }
-
-    #[test]
-    fn 引数を埋め_向きの印を入れず_無い名は名を返す() {
-        assert_eq!(
-            Lang::Ja.f("version", &[("version", "1.2.3".into())]),
-            "版 1.2.3"
-        );
-        assert_eq!(
-            Lang::En.f("version", &[("version", "1.2.3".into())]),
-            "Version 1.2.3"
-        );
-        assert_eq!(Lang::En.t("no-such-name"), "no-such-name");
-    }
 
     #[test]
     fn 言葉はブラウザの言葉から決める() {
@@ -140,7 +147,29 @@ mod tests {
         assert_eq!(Lang::from_browser("en-US"), Lang::En);
         assert_eq!(Lang::from_browser("fr"), Lang::En);
         assert_eq!(Lang::from_browser(""), Lang::En);
-        assert_eq!(Lang::Ja.code(), "ja");
-        assert_eq!(Lang::En.code(), "en");
+        assert_eq!(Lang::Ja.id(), "ja");
+        assert_eq!(Lang::En.id(), "en");
+    }
+
+    #[test]
+    fn 差し込みを埋め_向きの印を入れず_server_の訳の中の訳と並びも組む() {
+        set(Lang::Ja);
+        assert_eq!(t_with("version", [("version", "1.2.3".into())]), "版 1.2.3");
+        let why = Text::new("params-unknown")
+            .with("name", "week")
+            .with("known", ["recorded", "x"]);
+        assert_eq!(text(&why), "知らない引数: week（使えるのは recorded・x）");
+        let nested = Text::new("upstream-failed")
+            .with("service", "four-keys")
+            .with("why", Text::new("upstream-slow"));
+        set(Lang::En);
+        assert!(
+            text(&nested).starts_with("Cannot ask four-keys (no answer in time)"),
+            "{}",
+            text(&nested)
+        );
+        // 鍵の無い字は、そのまま出す。
+        assert_eq!(text(&Text::plain("断った訳")), "断った訳");
+        set(Lang::Ja);
     }
 }

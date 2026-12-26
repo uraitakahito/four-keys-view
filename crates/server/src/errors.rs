@@ -1,6 +1,12 @@
-//! 画面でない答えの誤りの形。
+//! 画面でない答えの誤りの形。2 つある:
+//!
+//! - アクセス制御の層が断る答え（[`reply`]。`{"message":…,"code":…,"values":{…}}`）。
+//! - 画面が読む道（`/api/…`）が断る答え（[`Refusal`]。`{"message":…,"why":…}`。前の画面のサーバーの API の誤りと同じ形）。
+//!   `why` は訳の鍵と値（[`Why`]）で、画面が選んだ言語で組む。`message` は、`curl` や log で読むための字（鍵と値を並べた物）。
 use axum::http::{HeaderName, StatusCode, header};
 use axum::response::{IntoResponse, Response};
+use four_keys_view_core::problem::Problem;
+use four_keys_view_core::text::Text as Why;
 
 /// 断る訳の字（鍵と、差し込む数）。日本語の字は、鍵の字（[`ja`]）の `{{n}}` に数を入れた物。
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -67,4 +73,28 @@ pub fn reply(status: StatusCode, kind: &'static str, message: &Text) -> Response
         .to_string(),
     )
         .into_response()
+}
+
+/// 画面が読む道の誤りの答え（道が `Err` で返す物）。
+#[derive(Debug)]
+pub struct Refusal {
+    pub status: StatusCode,
+    /// 型の名（header `X-Amzn-Errortype`）。
+    pub kind: &'static str,
+    pub why: Why,
+}
+
+impl IntoResponse for Refusal {
+    fn into_response(self) -> Response {
+        let body = serde_json::to_string(&Problem::new(self.why)).unwrap_or_default();
+        (
+            self.status,
+            [
+                (header::CONTENT_TYPE, "application/json"),
+                (HeaderName::from_static("x-amzn-errortype"), self.kind),
+            ],
+            body,
+        )
+            .into_response()
+    }
 }

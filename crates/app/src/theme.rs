@@ -1,23 +1,143 @@
-//! 画面の色と、egui の見た目の決まり（暗い地）。
-use egui::Color32;
+//! 画面の色と、egui の見た目の決まり。明るい組と暗い組を持ち、OS の設定に合わせる（移す前の画面の色の組から、Four Keys の画面が
+//! 使う物を写した。入口の style の地と字の色（`crates/server/web-src/app.css`）も、同じ色）。
+use egui::{
+    Color32, Context, FontId, Stroke, Style, TextStyle, Theme, ThemePreference, Ui, Vec2, vec2,
+};
 
-/// 地。入口の style（`crates/server/web-src/app.css` の `background`）と同じ色。
-pub const BG: Color32 = Color32::from_rgb(13, 16, 22);
-/// 盤。
-pub const PANEL: Color32 = Color32::from_rgb(20, 24, 32);
-/// 控えめな字。
-pub const MUTE: Color32 = Color32::from_rgb(138, 148, 166);
-/// 字。
-pub const FG: Color32 = Color32::from_rgb(226, 232, 242);
+/// 色の組。
+#[derive(Clone, Copy, Debug)]
+pub struct Colors {
+    /// 地（図の後ろ）。
+    pub bg: Color32,
+    /// 盤（上の帯）。
+    pub panel: Color32,
+    /// 部品（表の見出しの地・重ねた棒の地）。
+    pub card: Color32,
+    pub line: Color32,
+    pub fg: Color32,
+    /// 控えめな字。
+    pub mute: Color32,
+    /// 押せる字。青は、押すと何かが起きる物だけに使う。
+    pub accent: Color32,
+    /// 聞けなかった訳。
+    pub bad: Color32,
+    /// 図の、記したデプロイと、推し量りのデプロイの棒。
+    pub deploy: Color32,
+    pub inferred: Color32,
+    /// 推し量りを含む数の、升の地。
+    pub inferred_ground: Color32,
+}
+
+const DARK: Colors = Colors {
+    bg: Color32::from_rgb(13, 16, 22),
+    panel: Color32::from_rgb(20, 24, 32),
+    card: Color32::from_rgb(28, 33, 44),
+    line: Color32::from_rgb(48, 56, 72),
+    fg: Color32::from_rgb(226, 232, 242),
+    mute: Color32::from_rgb(138, 148, 166),
+    accent: Color32::from_rgb(86, 168, 255),
+    bad: Color32::from_rgb(242, 140, 134),
+    deploy: Color32::from_rgb(0, 168, 136),
+    inferred: Color32::from_rgb(210, 142, 5),
+    inferred_ground: Color32::from_rgb(70, 54, 14),
+};
+
+const LIGHT: Colors = Colors {
+    bg: Color32::from_rgb(255, 255, 255),
+    panel: Color32::from_rgb(247, 248, 250),
+    card: Color32::from_rgb(233, 237, 243),
+    line: Color32::from_rgb(208, 214, 224),
+    fg: Color32::from_rgb(29, 36, 48),
+    mute: Color32::from_rgb(91, 101, 117),
+    accent: Color32::from_rgb(33, 92, 173),
+    bad: Color32::from_rgb(179, 38, 30),
+    deploy: Color32::from_rgb(0, 149, 122),
+    inferred: Color32::from_rgb(192, 120, 0),
+    inferred_ground: Color32::from_rgb(255, 240, 200),
+};
+
+/// 今の色の組。
+pub fn colors(ui: &Ui) -> &'static Colors {
+    of(ui.theme())
+}
+
+/// 組 `theme` の色。
+pub fn of(theme: Theme) -> &'static Colors {
+    match theme {
+        Theme::Dark => &DARK,
+        Theme::Light => &LIGHT,
+    }
+}
 
 /// 見た目を決める（起こす時に 1 度）。
-pub fn apply(ctx: &egui::Context) {
-    ctx.set_theme(egui::Theme::Dark);
-    ctx.all_styles_mut(|style| {
-        let visuals = &mut style.visuals;
-        visuals.panel_fill = PANEL;
-        visuals.window_fill = PANEL;
-        visuals.extreme_bg_color = BG;
-        visuals.override_text_color = Some(FG);
-    });
+pub fn apply(ctx: &Context) {
+    ctx.set_theme(ThemePreference::System);
+    for theme in [Theme::Dark, Theme::Light] {
+        ctx.style_mut_of(theme, |style| paint(style, of(theme)));
+    }
+}
+
+fn paint(style: &mut Style, colors: &Colors) {
+    let visuals = &mut style.visuals;
+    visuals.panel_fill = colors.panel;
+    visuals.window_fill = colors.panel;
+    visuals.extreme_bg_color = colors.bg;
+    visuals.override_text_color = Some(colors.fg);
+    visuals.hyperlink_color = colors.accent;
+    visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0, colors.line);
+    visuals.widgets.inactive.weak_bg_fill = colors.card;
+    visuals.widgets.inactive.bg_fill = colors.card;
+    visuals.selection.bg_fill = colors.accent.gamma_multiply(0.35);
+    // 既定は 9 px で、控えめな字（時刻・数・注）が読みにくい。
+    let small = FontId::proportional(11.0);
+    style.text_styles.insert(TextStyle::Small, small);
+    style.spacing.item_spacing = Vec2::splat(8.0);
+    style.spacing.button_padding = vec2(8.0, 4.0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 相対の輝度（WCAG）。
+    fn luminance(color: Color32) -> f32 {
+        let channel = |c: u8| {
+            let c = f32::from(c) / 255.0;
+            if c <= 0.04045 {
+                c / 12.92
+            } else {
+                ((c + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * channel(color.r()) + 0.7152 * channel(color.g()) + 0.0722 * channel(color.b())
+    }
+
+    fn contrast(a: Color32, b: Color32) -> f32 {
+        let (a, b) = (luminance(a), luminance(b));
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    #[test]
+    fn 字の色は_どの地の上でも読める() {
+        // WCAG AA の、ふつうの大きさの字の線。
+        for colors in [DARK, LIGHT] {
+            for ground in [colors.bg, colors.panel, colors.card] {
+                for (name, ink) in [
+                    ("fg", colors.fg),
+                    ("mute", colors.mute),
+                    ("accent", colors.accent),
+                    ("bad", colors.bad),
+                ] {
+                    let ratio = contrast(ink, ground);
+                    assert!(ratio >= 4.5, "{name} と {ground:?}: {ratio:.2}");
+                }
+            }
+            // 図の棒は、字でない物の線（3:1）。
+            for ink in [colors.deploy, colors.inferred] {
+                assert!(contrast(ink, colors.panel) >= 3.0, "{ink:?}");
+            }
+            // 推し量りを含む数の升。
+            assert!(contrast(colors.fg, colors.inferred_ground) >= 4.5);
+        }
+    }
 }

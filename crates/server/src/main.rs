@@ -27,7 +27,7 @@ async fn main() -> ExitCode {
     }
 }
 
-const USAGE: &str = "使い方: four-keys-view-server（環境変数 FOUR_KEYS_VIEW_LISTEN・FOUR_KEYS_VIEW_FOUR_KEYS_URL・FOUR_KEYS_VIEW_CASTLIST_URL で起きる）";
+const USAGE: &str = "使い方: four-keys-view-server（環境変数 FOUR_KEYS_VIEW_LISTEN・FOUR_KEYS_VIEW_FOUR_KEYS_URL・FOUR_KEYS_VIEW_CASTLIST_URL・FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL で起きる）";
 
 /// 起きて、止める合図まで受け続ける。
 async fn serve() -> Result<(), Box<dyn std::error::Error>> {
@@ -47,15 +47,17 @@ async fn serve() -> Result<(), Box<dyn std::error::Error>> {
             )
         })?;
     // 待ち受けた所を出す（port を 0 にして空いた port を取らせた時も、取れた port が読める）。
-    // 聞く先（four-keys・castlist）は、今の段では記録の行に出すだけで、まだ聞かない。
+    // 聞く先（four-keys・castlist）には、起きる時には聞かない（画面が読む時に聞く）。
     tracing::info!(
-        "{NAME} {} listen={} four_keys={} castlist={}",
+        "{NAME} {} listen={} four_keys={} castlist={} heptascope_link={}",
         env!("CARGO_PKG_VERSION"),
         listener.local_addr()?,
         settings.four_keys.url(),
         settings.castlist.url(),
+        settings.heptascope_link,
     );
-    axum::serve(listener, four_keys_view::app())
+    let app = four_keys_view::app_with(four_keys_view::Config::from_settings(&settings));
+    axum::serve(listener, app)
         .with_graceful_shutdown(async move {
             let name = tokio::select! {
                 _ = term.recv() => "SIGTERM",
