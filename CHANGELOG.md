@@ -2,9 +2,11 @@
 
 版ごとに、画面と、読む先（four-keys・castlist）の要る版と、動かし方（設定・image）が変わったかを書きます。release の workflow は、tag の版の節（`## <版>`）が無いと何も出しません（`ci/check-release-version.sh`）。
 
-## Unreleased
+## 0.1.0
 
-- 骨
-- 画面: 別の画面のサーバーが `/four-keys/` に出している Four Keys の画面を、見た目と中身を変えずに `/` へ移した（数・週ごとの棒の図と表・repo ごとの表・今の状態・castlist の AI の使用の額の列・「記した物だけ／すべて」の切り替え・heptascope への link）。画面が読む道 `/api/four-keys` と、その引数（`recorded=true`）は前の画面と同じ。外の画面の URL の頭は `/api/links`。
-- 読む先: four-keys（`GetMetrics`・`ListChanges`・`ListIncidents`・`ListGaps`・`ListRepos`・`GetSyncState`）と castlist（`ListUsage`）を、`FOUR_KEYS_VIEW_FOUR_KEYS_URL`・`FOUR_KEYS_VIEW_CASTLIST_URL` の先に聞く。版は `ci/upstream.env` のとおり。
-- 動かし方: 設定 `FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL`（既定 `http://127.0.0.1:8804`。画面の heptascope への link の頭）を足した。
+初めの版です（2026-12-26）。開発の Four Keys（デプロイの頻度・変更のリードタイム・変更障害率・復元時間）を見せる画面です。別の画面のサーバーが `/four-keys/` に出している Four Keys の画面を、見た目と中身を変えずに `/` へ移しました。データは four-keys の API と castlist の API から読むだけで、データも鍵も token も持ちません。
+
+- **画面**: `/` の 1 枚。窓は UTC の月曜 0 時からの 4 週で、週ごとの棒の図と表（すべての repo の合計と、castlist の AI の使用の額の列）・repo ごとの表（DORA 2023 の段を添える）・今の状態（開いた障害・記し忘れの候補・取り込み）を出します。「記した物だけ／すべて」を `/?recorded=true` と `/` で切り替え、「heptascope で課題ごとに調べる ↗」で heptascope を新しいタブで開きます。聞けなかった所にだけ訳を出し、ほかの数は出します。字は日本語と英語（ブラウザの言葉で決める）で、明暗は OS の設定に合わせます（[画面](https://uraitakahito.github.io/four-keys-view/screen.html)）。
+- **server**: 画面の file を配り、読むだけの API を持ちます: `GET /healthz`（版と、埋め込んだ画面が build した物か）・`/api/four-keys`（引数 `recorded` は前の画面と同じ）・`/api/links`（[画面が読む API](https://uraitakahito.github.io/four-keys-view/api.html)）。答えは控えません。`Host` が `127.0.0.1`・`localhost` でない要求と、`GET`・`HEAD` のほかの要求は断ります。
+- **読む先**: four-keys 0.3.0 以上（`GetMetrics`・`ListChanges`・`ListIncidents`・`ListGaps`・`ListRepos`・`GetSyncState`）と castlist 6.4.0 以上（`ListUsage`）。どちらにも `Host: 127.0.0.1` を付けて聞きます。時間切れは、1 つの問い合わせで 5 秒、呼ぶ先に 1 度聞くのは 4 秒までです。
+- **動かし方**: image は `ghcr.io/uraitakahito/four-keys-view:v0.1.0`（と `:latest`。arm64）。container の名は `four-keys-view`、口は host の `127.0.0.1:8821` → 中の 8821 で、host の `127.0.0.1` だけに出します。設定は `FOUR_KEYS_VIEW_FOUR_KEYS_URL`・`FOUR_KEYS_VIEW_CASTLIST_URL`（聞く先）と `FOUR_KEYS_VIEW_HEPTASCOPE_LINK_URL`（heptascope への link の頭。既定 `http://127.0.0.1:8804`）。起こし方は本の「[動かす](https://uraitakahito.github.io/four-keys-view/run.html)」。許しの文は image の `/licenses` に入っています。
