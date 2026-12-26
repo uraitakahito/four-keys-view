@@ -42,21 +42,10 @@ pub fn note(ui: &mut Ui, text: String) -> Response {
     ui.add(Label::new(text).wrap())
 }
 
-/// 表の節。見出しと、「TSV で写す」と、表。
+/// 表の節。見出しと表。
 pub fn section(ui: &mut Ui, id: &str, title: String, table: &Table) {
-    copyable(ui, title, table);
+    heading(ui, title);
     table.show(ui, id);
-}
-
-/// 節の見出しと、`table` を写す釦。
-pub fn copyable(ui: &mut Ui, title: String, table: &Table) {
-    ui.add_space(12.0);
-    ui.horizontal_wrapped(|ui| {
-        ui.label(RichText::new(title).size(17.0));
-        if ui.small_button(t("copy-table")).clicked() {
-            ui.ctx().copy_text(table.tsv());
-        }
-    });
 }
 
 /// 色の見方（色と、その名）。

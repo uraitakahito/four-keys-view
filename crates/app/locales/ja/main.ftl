@@ -13,7 +13,6 @@ no-record = 記録なし
 
 # 表と link
 copy-cell = この升を写す
-copy-table = TSV で写す
 link-open = 新しいタブで開く
 link-copy = URL を写す
 

@@ -13,7 +13,6 @@ no-record = No record
 
 # Tables and links
 copy-cell = Copy this cell
-copy-table = Copy as TSV
 link-open = Open in a new tab
 link-copy = Copy the URL
 

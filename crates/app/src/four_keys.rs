@@ -12,7 +12,7 @@ use four_keys_view_core::{clock, links::Links};
 use crate::chart::{Bar, Bars};
 use crate::i18n::{t, t_with, text};
 use crate::link::{Follow, link};
-use crate::parts::{copyable, heading, legend, note, section, span};
+use crate::parts::{heading, legend, note, section, span};
 use crate::table::{Cell, Column, Table};
 use crate::theme::colors;
 
@@ -89,7 +89,7 @@ fn weeks(ui: &mut Ui, report: &Report, recorded: bool) {
     match &report.metrics {
         Section::Ready(Metrics { weeks, .. }) => {
             let table = by_week(ui, weeks);
-            copyable(ui, t("four-keys-weeks"), &table);
+            heading(ui, t("four-keys-weeks"));
             bars(ui, weeks);
             let colors = colors(ui);
             if report.inferred_unread.is_some() {
