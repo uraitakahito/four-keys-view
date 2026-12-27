@@ -105,7 +105,7 @@ if [ "$(sed -n 3p "$work/calls.txt")" != "pull --quiet $spare" ] || [ "$(grep -c
   cat "$work/calls.txt" "$work/ctx.txt" >&2
   fail=1
 fi
-expect "予備も量の上限で断ったら、すぐ落ちる" 1 2 "予備の取り先も無い" "$limit
+expect "予備も量の上限で断ったら、すぐ落ちる" 1 2 "予備の $spare の registry も" "$limit
 $limit" --contexts "$work/ctx.txt" "$work/Containerfile"
 expect "予備に無ければ、すぐ落ちる" 1 2 "::error::" "$limit
 Error response from daemon: manifest unknown" --contexts "$work/ctx.txt" "$work/Containerfile"

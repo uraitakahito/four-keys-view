@@ -85,8 +85,11 @@ for ref in "${refs[@]}"; do
       exit 1
     fi
     if grep -qiE 'data limit exceeded' "$log"; then
-      next=
-      [ "$src" != "$ref" ] || next=$(spare "$ref")
+      if [ "$src" != "$ref" ]; then
+        echo "::error::予備の $src の registry も、取り元の IP の取りの量の上限で断った（待っても直らないので、やり直さない）"
+        exit 1
+      fi
+      next=$(spare "$ref")
       if [ -z "$next" ]; then
         echo "::error::$src の registry が、取り元の IP の取りの量の上限で断った（待っても直らず、予備の取り先も無いので、やり直さない）"
         exit 1
