@@ -1,8 +1,8 @@
 # 開発の Four Keys（four-keys の API から読む）を見せる画面と、それを配るサーバー（four-keys-view-server）。
 # server は crates/server、画面（egui。WebAssembly にして server が配る）は crates/app、
 # server と画面の両方が使う物（画面の名と版）は crates/core。
-# データは、four-keys の API（読むだけ）と castlist の API から読む。呼ぶのは、その定義（Smithy。model/ に release の tag から取って置く）から
-# 作った呼ぶ側の crate（crates/four-keys-client/・crates/castlist-client/）。今の段では、まだ server から呼ばない。
+# データは、four-keys の API（読むだけ）と castlist の API から読む。server が呼ぶのは、その定義（Smithy。model/ に release の tag から取って置く）から
+# 作った呼ぶ側の crate（crates/four-keys-client/・crates/castlist-client/）。
 [workspace]
 members = ["crates/server", "crates/core", "crates/app", "crates/four-keys-client", "crates/castlist-client"]
 resolver = "3"
