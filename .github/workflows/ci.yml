@@ -81,6 +81,8 @@ jobs:
       - run: ci/test-check-image-absent.sh
       # release が名 latest も付けるかの判じ（ci/is-newest-release.sh）の試験。
       - run: ci/test-is-newest-release.sh
+      # 本の作りの検査（ci/docs-build.sh。docs.yml が使う）の試験。偽の mdbook で、ERROR・WARN の行と exit を見る。
+      - run: ci/test-docs-build.sh
   model:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
