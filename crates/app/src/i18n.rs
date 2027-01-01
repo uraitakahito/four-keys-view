@@ -6,7 +6,7 @@
 //!   試験（`tests/locales.rs`）が、code の鍵と渡す変数の名を拾い、訳の file と突き合わせる。
 //! - server が答えに書いた訳（[`Text`]）は [`text`] で組む。server の code の鍵も、同じ試験が突き合わせる。
 //! - 引けない鍵は、`t`・`t_with` なら試験と手元で panic する（作りの誤り）。`text` では、鍵と値をそのまま出す（開いたままの画面が、
-//!   版の新しい server の、知らない訳を受けることが在る）。
+//!   バージョンの新しい server の、知らない訳を受けることが在る）。
 //! - 今の言語は、糸ごとに 1 つ持つ（画面は 1 本の糸で描く）。引いた字を画面の状態に持ち越さない（言語を替えても残るため）。
 use std::cell::Cell;
 
@@ -154,7 +154,10 @@ mod tests {
     #[test]
     fn 差し込みを埋め_向きの印を入れず_server_の訳の中の訳と並びも組む() {
         set(Lang::Ja);
-        assert_eq!(t_with("version", [("version", "1.2.3".into())]), "版 1.2.3");
+        assert_eq!(
+            t_with("version", [("version", "1.2.3".into())]),
+            "バージョン 1.2.3"
+        );
         let why = Text::new("params-unknown")
             .with("name", "week")
             .with("known", ["recorded", "x"]);

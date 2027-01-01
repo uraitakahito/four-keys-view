@@ -109,7 +109,7 @@ impl App {
         }
     }
 
-    /// 描く: 上の帯に製品の名と版、その下に Four Keys の画面。
+    /// 描く: 上の帯に製品の名とバージョン、その下に Four Keys の画面。
     pub fn ui(&mut self, ui: &mut Ui) {
         i18n::set(self.lang);
         let mut follow = Vec::new();

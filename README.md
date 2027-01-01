@@ -13,7 +13,7 @@ A screen that shows the four keys of software delivery (deployment frequency, le
 - [release を出す](https://uraitakahito.github.io/four-keys-view/release.html)
 - [開発](https://uraitakahito.github.io/four-keys-view/development.html)
 
-版ごとに変えたことは [CHANGELOG.md](CHANGELOG.md)。
+バージョンごとに変えたことは [CHANGELOG.md](CHANGELOG.md)。
 
 ## License
 

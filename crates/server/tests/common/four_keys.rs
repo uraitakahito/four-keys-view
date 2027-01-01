@@ -133,7 +133,7 @@ pub fn others() -> Router {
     };
     let incidents = || async {
         ok(&json!({"incidents": [{
-            "number": 3, "repo": FEW, "title": "壊れた版", "startedAt": "2026-12-02T00:00:00Z",
+            "number": 3, "repo": FEW, "title": "壊れたバージョン", "startedAt": "2026-12-02T00:00:00Z",
         }]}))
     };
     let gaps = || async {

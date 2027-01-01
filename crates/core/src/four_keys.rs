@@ -115,7 +115,7 @@ pub struct Gap {
     pub repo: String,
     /// 種類（four-keys の答えの字: `fix-without-incident`・`open-too-long`・`unknown-version`）。
     pub kind: String,
-    /// 版か digest。
+    /// バージョンか digest。
     pub what: Option<String>,
     pub at: i64,
 }

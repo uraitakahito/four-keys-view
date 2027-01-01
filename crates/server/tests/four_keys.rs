@@ -82,7 +82,7 @@ async fn 週ごとと_repo_ごとの数と_今の状態を返す() {
         report.incidents,
         Section::Ready(vec![Incident {
             repo: FEW.to_owned(),
-            title: "壊れた版".to_owned(),
+            title: "壊れたバージョン".to_owned(),
             started_at: at("2026-12-02T00:00:00Z"),
         }])
     );

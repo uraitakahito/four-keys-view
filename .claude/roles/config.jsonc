@@ -66,7 +66,7 @@
   },
   "infra": {
     // 開発の Four Keys を見せる画面のサーバー（four-keys-view の container）。止めると、CEO が開いている画面が出なくなる。
-    // data も volume も持たないので、起こし直しても失う物は無い。起こす・止める・版を上げるのは、heptascope と同じ
+    // data も volume も持たないので、起こし直しても失う物は無い。起こす・止める・バージョンを上げるのは、heptascope と同じ
     // 「TPM に相談」（guard: tpm。DevOps Engineer メンバーだけが打てる）。
     // 起こし方は docs の「動かす」（docs/src/run.md）。
     // roster の guard の当て方（roster の docs-site の設定のページの「環境の手続き」）のうち、要るところだけ:
@@ -92,8 +92,8 @@
       // start の名は、上の match で guard に守られていること（roster setup が guard と同じ当て方で見て、守りの外の名は起こさない）。
       "start": ["four-keys-view"],
       "healthz": "http://127.0.0.1:8821/healthz",
-      // roster setup が、この container の版と、この repo の vX.Y.Z の tag の最も新しい物を比べ、古ければ注と docs の頁を出す。
-      "version": { "container": "four-keys-view", "docs": "https://uraitakahito.github.io/four-keys-view/run.html#版を上げる" },
+      // roster setup が、この container のバージョンと、この repo の vX.Y.Z の tag の最も新しい物を比べ、古ければ注と docs の頁を出す。
+      "version": { "container": "four-keys-view", "docs": "https://uraitakahito.github.io/four-keys-view/run.html#バージョンを上げる" },
     },
   },
 }

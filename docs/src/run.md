@@ -4,7 +4,7 @@ Apple Container（`container` CLI）で、release の image を動かします�
 
 | 物 | 値 |
 |---|---|
-| image | `ghcr.io/uraitakahito/four-keys-view:latest`（いちばん新しい版。版ごとの名 `ghcr.io/uraitakahito/four-keys-view:v<version>` も在り、release に digest があります。arm64） |
+| image | `ghcr.io/uraitakahito/four-keys-view:latest`（いちばん新しいバージョン。バージョンごとの名 `ghcr.io/uraitakahito/four-keys-view:v<version>` も在り、release に digest があります。arm64） |
 | container | `four-keys-view`（`127.0.0.1:8821` → 中の 8821。メモリは Apple Container の下限の 200 MiB、CPU は 1） |
 | URL | host のブラウザから `http://127.0.0.1:8821/`（画面） |
 | data | 無い（DB も volume も持たない。鍵も token も持たない） |
@@ -24,14 +24,14 @@ Apple Container（`container` CLI）で、release の image を動かします�
 
 ## 起こす
 
-初めて作る時の 2 行です。もう `four-keys-view` の container が在る時は打ちません（名と口がぶつかって止まります）。止まっているだけなら下の「止める・起こし直す」の `container start`、版を替えるなら「版を上げる」です。`container system start` の後に打ちます。
+初めて作る時の 2 行です。もう `four-keys-view` の container が在る時は打ちません（名と口がぶつかって止まります）。止まっているだけなら下の「止める・起こし直す」の `container start`、バージョンを替えるなら「バージョンを上げる」です。`container system start` の後に打ちます。
 
 ```sh
 container image pull ghcr.io/uraitakahito/four-keys-view:latest
 container run -d --name four-keys-view -p 127.0.0.1:8821:8821 -m 200M -c 1 -e FOUR_KEYS_VIEW_FOUR_KEYS_URL=http://four-keys.box:8080 -e FOUR_KEYS_VIEW_CASTLIST_URL=http://castlist.box:8080 ghcr.io/uraitakahito/four-keys-view:latest
 ```
 
-`latest` は、いちばん新しい版（rc でない）を指す名で、版を出すたびに、release の workflow が終わった時に替わります。版を決めて起こすなら、`latest` を `v<version>`（例 `v0.1.0`）に替えて打ちます。起こした版は「確かめる」の 2 の `version` で見ます。
+`latest` は、いちばん新しいバージョン（rc でない）を指す名で、バージョンを出すたびに、release の workflow が終わった時に替わります。バージョンを決めて起こすなら、`latest` を `v<version>`（例 `v0.1.0`）に替えて打ちます。起こしたバージョンは「確かめる」の 2 の `version` で見ます。
 
 - four-keys・castlist より先に起こしてもかまいません（起きる時には聞きません。画面が読む時に聞き、聞けなかった所にだけ訳を出します）。
 
@@ -47,12 +47,15 @@ container start four-keys-view
 
 - host を起こし直すと止まったままになります。`container system start` の後に `container start four-keys-view` を打ち、「確かめる」をします。
 
-## 版を上げる
+<!-- 前の見出し「版を上げる」へのリンク（出した release の文と、動かす環境の設定に在る）の着く所。消さない。 -->
+<div id="版を上げる"></div>
 
-新しい版は、GitHub の [release](https://github.com/uraitakahito/four-keys-view/releases) に出ます。data を持たないので、写しも移行も要りません。止めてから起こすまでの間は、画面が開けません。
+## バージョンを上げる
 
-1. 今の版を見る: `curl -fsS http://127.0.0.1:8821/healthz` の `version`。
-2. [CHANGELOG.md](https://github.com/uraitakahito/four-keys-view/blob/main/CHANGELOG.md) の、今の版より後から上げる版までの節を読みます。各節の「動かし方」の行に、その版に上げる時に替える物（image・設定・container の名・口）を書いてあります。替える物があれば、5 の命令をそれに合わせます。
+新しいバージョンは、GitHub の [release](https://github.com/uraitakahito/four-keys-view/releases) に出ます。data を持たないので、写しも移行も要りません。止めてから起こすまでの間は、画面が開けません。
+
+1. 今のバージョンを見る: `curl -fsS http://127.0.0.1:8821/healthz` の `version`。
+2. [CHANGELOG.md](https://github.com/uraitakahito/four-keys-view/blob/main/CHANGELOG.md) の、今のバージョンより後から上げるバージョンまでの節を読みます。各節の「動かし方」の行に、そのバージョンに上げる時に替える物（image・設定・container の名・口）を書いてあります。替える物があれば、5 の命令をそれに合わせます。
 3. image を取り、digest を見ます:
 
    ```sh
@@ -60,7 +63,7 @@ container start four-keys-view
    container image inspect ghcr.io/uraitakahito/four-keys-view:latest | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
    ```
 
-   上げる版を決めて取るなら、`latest` を `v<version>` に替えます（5 も同じ字にします）。release の digest は、`container image inspect` の `variants` の中の `digest` に出ます（`container image list` に出る digest は、Apple Container が付ける別の値です）。無ければ、起こしません。
+   上げるバージョンを決めて取るなら、`latest` を `v<version>` に替えます（5 も同じ字にします）。release の digest は、`container image inspect` の `variants` の中の `digest` に出ます（`container image list` に出る digest は、Apple Container が付ける別の値です）。無ければ、起こしません。
 4. 止めて消します:
 
    ```sh
@@ -68,20 +71,20 @@ container start four-keys-view
    container delete four-keys-view
    ```
 
-5. 新しい版で、「起こす」の `container run` を打ちます（3 で `v<version>` を取ったなら、末尾の `latest` も同じ字に替えます）。
-6. 「確かめる」の 1〜4 をします。2 の `version` が上げた版なら、上がっています。
+5. 新しいバージョンで、「起こす」の `container run` を打ちます（3 で `v<version>` を取ったなら、末尾の `latest` も同じ字に替えます）。
+6. 「確かめる」の 1〜4 をします。2 の `version` が上げたバージョンなら、上がっています。
 7. 開いたままのブラウザの画面を読み込み直します。
 
 ## 戻す
 
-前の版で、「版を上げる」の 3〜7 をします（data を持たないので、戻す物はありません）。3 と 5 の `latest` は戻す先の版 `v<version>` に替えます（`latest` はいちばん新しい版を指すので、前の版になりません）。
+前のバージョンで、「バージョンを上げる」の 3〜7 をします（data を持たないので、戻す物はありません）。3 と 5 の `latest` は戻す先のバージョン `v<version>` に替えます（`latest` はいちばん新しいバージョンを指すので、前のバージョンになりません）。
 
 ## 確かめる
 
 1. `container list` で `four-keys-view` が `running`。
-2. `curl -fsS http://127.0.0.1:8821/healthz` が `{"now":"…","status":"ok","version":"<version>","web":"built"}` の中身を返す（`version` が起こした版。**`web` が `built`**: 埋め込んだ画面が build した物。`placeholder` なら、画面の入っていない image）。これは four-keys-view 自身が生きているかで、four-keys・castlist には聞きません。
+2. `curl -fsS http://127.0.0.1:8821/healthz` が `{"now":"…","status":"ok","version":"<version>","web":"built"}` の中身を返す（`version` が起こしたバージョン。**`web` が `built`**: 埋め込んだ画面が build した物。`placeholder` なら、画面の入っていない image）。これは four-keys-view 自身が生きているかで、four-keys・castlist には聞きません。
 3. `lsof -nP -iTCP:8821 -sTCP:LISTEN` が `127.0.0.1:8821` だけを出す（`*:` で始まる行があれば LAN に開いている）。
-4. ブラウザで `http://127.0.0.1:8821/` を開き、上の帯に「four-keys-view」と版、その下に週ごと・repo ごとの数が出る（four-keys・castlist に聞けなければ、その所に訳が出る）。出ない時は、`container logs four-keys-view` を読みます。頭の行は `four-keys-view <version> listen=0.0.0.0:8821 four_keys=http://four-keys.box:8080 castlist=http://castlist.box:8080` です。
+4. ブラウザで `http://127.0.0.1:8821/` を開き、上の帯に「four-keys-view」とバージョン、その下に週ごと・repo ごとの数が出る（four-keys・castlist に聞けなければ、その所に訳が出る）。出ない時は、`container logs four-keys-view` を読みます。頭の行は `four-keys-view <version> listen=0.0.0.0:8821 four_keys=http://four-keys.box:8080 castlist=http://castlist.box:8080` です。
 
 ## 決まり
 
@@ -106,7 +109,7 @@ curl -s http://127.0.0.1:18821/healthz
 # {"now":"…","status":"ok","version":"0.2.0","web":"built"}
 ```
 
-起きた時の記録の行には、版・待ち受ける所・聞く先が出ます。
+起きた時の記録の行には、バージョン・待ち受ける所・聞く先が出ます。
 
 ```text
 four-keys-view 0.2.0 listen=127.0.0.1:18821 four_keys=http://127.0.0.1:8807 castlist=http://127.0.0.1:8802
