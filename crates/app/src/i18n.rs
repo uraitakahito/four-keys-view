@@ -154,7 +154,10 @@ mod tests {
     #[test]
     fn 差し込みを埋め_向きの印を入れず_server_の訳の中の訳と並びも組む() {
         set(Lang::Ja);
-        assert_eq!(t_with("version", [("version", "1.2.3".into())]), "バージョン 1.2.3");
+        assert_eq!(
+            t_with("version", [("version", "1.2.3".into())]),
+            "バージョン 1.2.3"
+        );
         let why = Text::new("params-unknown")
             .with("name", "week")
             .with("known", ["recorded", "x"]);
