@@ -10,9 +10,9 @@ use four_keys_view_app::{App, Effect, Lang, Status};
 use four_keys_view_core::VERSION;
 
 #[test]
-fn 上の帯に題と版を出し_読む間は読み込み中() {
+fn 上の帯に題とバージョンを出し_読む間は読み込み中() {
     for (lang, loading, version) in [
-        (Lang::Ja, "読み込み中…", format!("版 {VERSION}")),
+        (Lang::Ja, "読み込み中…", format!("バージョン {VERSION}")),
         (Lang::En, "Loading…", format!("Version {VERSION}")),
     ] {
         let harness = common::harness(App::new(lang, ""));

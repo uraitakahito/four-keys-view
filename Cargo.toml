@@ -1,6 +1,6 @@
 # 開発の Four Keys（four-keys の API から読む）を見せる画面と、それを配るサーバー（four-keys-view-server）。
 # server は crates/server、画面（egui。WebAssembly にして server が配る）は crates/app、
-# server と画面の両方が使う物（画面の名と版）は crates/core。
+# server と画面の両方が使う物（画面の名とバージョン）は crates/core。
 # データは、four-keys の API（読むだけ）と castlist の API から読む。server が呼ぶのは、その定義（Smithy。model/ に release の tag から取って置く）から
 # 作った呼ぶ側の crate（crates/four-keys-client/・crates/castlist-client/）。
 [workspace]
@@ -12,7 +12,7 @@ resolver = "3"
 default-members = ["crates/server", "crates/core", "crates/app"]
 
 [workspace.package]
-# 版はここだけに書く（上げ方は docs/src/release.md）。
+# バージョンはここだけに書く（上げ方は docs/src/release.md）。
 version = "0.2.0"
 edition = "2024"
 rust-version = "1.100"

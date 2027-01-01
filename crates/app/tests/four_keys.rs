@@ -74,7 +74,7 @@ fn report() -> Report {
         cost_gap: None,
         incidents: Section::Ready(vec![Incident {
             repo: "o/few".to_owned(),
-            title: "壊れた版".to_owned(),
+            title: "壊れたバージョン".to_owned(),
             started_at: MONDAY,
         }]),
         gaps: Section::Ready(vec![Gap {
@@ -141,7 +141,7 @@ fn 週ごとと_repo_ごとの数と_今の状態を出す() {
             "エリート",
             // 知らない段の字は、そのまま。
             "odd",
-            "壊れた版",
+            "壊れたバージョン",
             "7 日を過ぎても閉じていない障害",
             "v3.0.1",
             "2026-11-30 09:00:00（few）",
@@ -229,7 +229,7 @@ fn 聞けない所には_その所にだけ訳を出す() {
             ..report()
         },
     );
-    says(&harness, &["読んだ 50,000 行の額です", "壊れた版"]);
+    says(&harness, &["読んだ 50,000 行の額です", "壊れたバージョン"]);
     assert!(harness.query_by_label_contains("W49 途中").is_none());
 }
 

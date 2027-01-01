@@ -3,7 +3,7 @@
 # Four Keys の画面の字は、移す前の画面の訳の file から写した物。
 
 # 画面の頭
-version = 版 { $version }
+version = バージョン { $version }
 
 # 読む・読み直す
 list-separator = ・
@@ -64,7 +64,7 @@ four-keys-recovery = 復元（中央）
 four-keys-title = 題
 four-keys-started = 始まり
 four-keys-gap = 種類
-four-keys-version = 版か digest
+four-keys-version = バージョンか digest
 four-keys-at = 時刻
 four-keys-inferred = { $count }（推し量り { $inferred }）
 four-keys-inferred-short = { $count }（推 { $inferred }）
@@ -72,9 +72,9 @@ four-keys-elite = エリート
 four-keys-high = 高
 four-keys-medium = 中
 four-keys-low = 低
-four-keys-gap-fix = 直しの版のデプロイで、障害の記録が無い
+four-keys-gap-fix = 直しのバージョンのデプロイで、障害の記録が無い
 four-keys-gap-open = 7 日を過ぎても閉じていない障害
-four-keys-gap-version = 版の読めないデプロイ
+four-keys-gap-version = バージョンの読めないデプロイ
 four-keys-synced-at = { $at }（{ $repo }）
 four-keys-never = 取り込みの記録の無い repo: { $repos }
 four-keys-inferred-unread = 推し量りの分を出せません: { $why }
@@ -85,7 +85,7 @@ four-keys-cost-time = 時間内に、使用量の行を全部読めませんで�
 four-keys-note-sum = 週の数は repo の和です。変更障害率は、足した障害を足したデプロイで割り直した値です。復元時間は中央を足せないので、repo ごとの表だけに出します。
 four-keys-note-lead-time = 週のリードタイムは、その週にデプロイした変更（bot を除く）のリードタイムの中央です。
 four-keys-note-cost = 額は、使用量の行の額（使った量を API の値段に直した目安）を、行の終わりの時刻の週（UTC）に足した物です。
-four-keys-note-inferred = 推し量り: 起こし直しの記録が無い release のデプロイと、記し始める前の直しの版の障害です。推し量りのデプロイは、既定の数と記した物だけの数の差です。
+four-keys-note-inferred = 推し量り: 起こし直しの記録が無い release のデプロイと、記し始める前の直しのバージョンの障害です。推し量りのデプロイは、既定の数と記した物だけの数の差です。
 four-keys-note-levels = repo ごとの数の下は、窓の全体の段（DORA 2023）です。
 four-keys-note-synced = 取り込みは、repo ごとの変更の取り込みの終わりの時刻のうち、いちばん古い物です（数は、この時刻までの物です）。
 

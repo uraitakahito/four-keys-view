@@ -10,7 +10,7 @@
 #   - 在らない image・digest・CPU の違い（書き違い）と、取った物が digest と違う時は、待っても直らないので、やり直さずに落ちる。
 #   - login が断られた時（incorrect username or password・too many failed login attempts）も、やり直さずに落ちる。待っても直らず、続けて取りに行くと
 #     断りが長引きうる（AI-92。Docker Hub が、runner の共用の login を断った）。unauthorized の字だけでは止めない。
-#     release で image を置いた後の取り直しが、registry の一時の断りで落ちると、版が半分だけ出た形になる。
+#     release で image を置いた後の取り直しが、registry の一時の断りで落ちると、バージョンが半分だけ出た形になる。
 #   - 取りすぎの断り（toomanyrequests）は 2 つある。
 #     - 「Rate exceeded」は、ECR Public の login 無しの 1 秒に 1 回の上限。待てば越えられるので、取り直す。
 #     - 「Data limit exceeded」は、ECR Public の login 無しの、取り元の IP ごとの月 500 GB の上限（上げられない）。GitHub の runner は
